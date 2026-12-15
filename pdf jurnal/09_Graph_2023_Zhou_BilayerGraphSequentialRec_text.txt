@@ -1,0 +1,582 @@
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+XIANGMIN ZHOU, RMIT University, Australia ROSNI LUMBANTORUAN, Institut Teknologi Del, Indonesia YONGLI REN, RMIT University, Australia LEI CHEN, Hong Kong University of Science and Technology, China XIAOCHUN YANG, Northeastern University, China JIE SHAO, University of Electronic Science and Technology of China, China
+Sequential recommendations have received great attention in recent years due to their wide application in ecommerce, trip planning, and online education. Contexts reveal the intention of a user in a transaction such as consuming or purchasing an item, and highly affect her behaviour. However, existing techniques cannot fully capture the context-sensitive and dynamic sequential user behaviours for effective and efficient sequential recommendation. To address this limitation, we propose a novel Dynamic Bi-layer Graph learning (DBIG)based framework for sequential recommendation, which learns the sequence dynamics of user behaviours and contexts. Specifically, we first propose a context graph to identify the relevant contexts to a target user. Then, we propose a transaction context graph that predicts the probability of a transaction happening under certain contexts. In addition, we apply BERT (Bidirectional Encoder Representations from Transformers) to our graph embedding for understanding the user sequential behaviours in bidirectional ways and generating recommendations. Finally, we propose a cluster-structure-based algorithm, which incrementally maintains the DBIG model and BERT over dynamic transaction updates. We evaluate our DBIG-based framework by conducting extensive experiments over five public datasets. The quantitative results demonstrate the superiority of our approach in terms of effectiveness and efficiency.
+CCS Concepts: · Information systems  Personalization; Recommender systems;
+Additional Key Words and Phrases: Sequential recommendation, dynamic bi-layer graph
+The work is partially supported by ARC Discovery Projects (DP200101175 and DP19010148), the National Key Research and Development Program of China (2022YFE0200500), National Key Research and Development Program of China Grant No. 2018AAA0101100, the Hong Kong RGC GRF Project 16213620, CRF Project C6030-18G, C1031-18G, C5026-18G, AOE Project AoE/E-603/18, RIF Project R6020-19, Theme-based project TRS T41-603/20R, China NSFC No. 61729201, U22A2025, 62072088, 62232007, Guangdong Basic and Applied Basic Research Foundation 2019B151530001, Hong Kong ITC ITF grants PRP/004/22FX, Microsoft Research Asia Collaborative Research Grant, HKUST-Webank joint research lab grants and HKUST Global Strategic Partnership Fund (2021 SJTU-HKUST), Liaoning Provincial Science and Technology Plan Project - Key R&D Department of Science and Technology (No. 2023JH2/101300182). X. Zhou and R. Lumbantoruan contributed equally to this research. Authors' addresses: X. Zhou (Corresponding author) and Y. Ren, RMIT University, Melbourne, Victoria 3000, Australia; e-mails: xiangmin.zhou@rmit.edu.au, yongli.ren@rmit.edu.au; R. Lumbantoruan, Institut Teknologi Del, Toba, Sumatera Utara, Indonesia; L. Chen, Hong Kong University of Science and Technology, Hong Kong 999077, China; e-mail: leichen@cse.ust.hk; X. Yang, Northeastern University, Shenyang, Liaoning 110000, China; e-mail: yangxc@mail.neu.edu.cn; J. Shao, University of Electronic Science and Technology of China, Chengdu, SiChuan 610000, China; e-mail: shaojie@ uestc.edu.cn. Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for components of this work owned by others than the author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires prior specific permission and/or a fee. Request permissions from permissions@acm.org. © 2024 Copyright held by the owner/author(s). Publication rights licensed to ACM. ACM 2770-6699/2024/04-ART14 https://doi.org/10.1145/3638535
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:2
+
+X. Zhou et al.
+
+ACM Reference Format: Xiangmin Zhou, Rosni Lumbantoruan, Yongli Ren, Lei Chen, Xiaochun Yang, and Jie Shao. 2024. Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation. ACM Trans. Recomm. Syst. 2, 2, Article 14 (April 2024), 23 pages. https://doi.org/10.1145/3638535
+
+1 INTRODUCTION
+E-commerce platforms have become a fundamental tool for users to conduct online activities, such as online shopping, ticketing, and education. In real world, online user activities usually happen in a consecutive manner instead of forming a number of independent events. For example, before starting a holiday abroad, a user may first purchase a flight ticket, book a hotel, buy a ticket to the amusement park, and get souvenirs at the end of the holiday. In this scenario, all these actions are sequentially dependent. It is unlikely to get souvenirs before buying a flight ticket. These applications have demanded for sequential recommendation. In response to this requirement, e-commerce platforms such as Alibaba and eBay, have developed systems to allow next-item recommendations based on online sequential user behaviours. For instance, Alibaba may suggest a shirt to go with a pair of pants a consumer just purchased. In practice, user interests are typically context-sensitive and shift over time, which demands the context-aware sequential recommender systems.
+We study effective solutions for real-time context-aware sequential recommendation over online sites, which exploits the sequential dependencies over user-item interactions, and the sequential contexts affecting these interactions, to return the next item most relevant to a target user's current interests. Aside from the characteristics of context-aware recommendation like contextsensitive and user history interest sensitive, context-aware sequential recommendation has the special requirements of dynamism on the sequential user behaviour, user contexts, and real time response to this dynamics. Naturally, the ideal sequential recommendation should be able to predict the user's sequential preferences and represent their changes when suggesting the next item in real-time. Unfortunately, the context-aware item recommendation solutions are inapplicable to the next item recommendation due to lacking the recognition of user behaviour changes in sequential activities. Although recent context-aware sequential recommendations embed time gap temporal contexts such as a day of the week and an hour of the day for a transaction [27, 43], they focus on capturing the dynamic sequential values of static contexts identified beforehand such as time interval, time of the day, and location, and are unsuitable to situations where the type of dominant contexts may change dynamically. For example, Lisa may buy a toy for her son on his requests on a day, while another toy as a gift for his friend's birthday. She bought the same type of products but with different reasons. These two purchases are unpredictable, and the reasons cannot be recognised by existing techniques using fixed context types (e.g., time). A promising item recommendation defines the contexts as the words extracted from transactions [22], which can reveal the intention of a user when consuming or purchasing an item. However, it treats the context as a word set while the context dependency on transaction series is ignored, thus cannot be applied for sequential recommendation.
+We address the limitation of existing models. Extending the context definition in [22] from single activities to series of activities, the contexts in this work include "words" with coupling behaviours and the time order of transactions. An example context of a transaction is "dogs, puppy, canine, love, like, favourite, toy, and play". The phenomenon of multiple contexts/words appearing in the same transactions frequently is called coupling behaviour of contexts/words. Our proposed system automatically captures the sequential contexts from the item's metadata and user's reviews, which are self-described from transactions. The main challenge of existing sequential recommendations is the context dynamics (type and value changes) that may affect the user's behaviour. A good
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:3
+
+sequential recommendation should recognise all the inherent contexts behind a transaction, the dynamics of the contexts behind a series of activities, and the dynamics of user behaviours over them. This article proposes a dynamic bi-layer graph learning-based framework for context-aware sequential recommendation. A context graph that captures the context coupling in a dataset is first designed to predict the inherent and diverse contexts for a user. A transaction context graph is then designed to predict the probability of a transaction happening under each context. An attentionmechanism with BERT is applied to the vector representations of the transaction context graph (TCG) to a transaction and the word/location embedding of this transaction to deduce a set of its contexts. A series of context sets to a series of transactions are ordered temporally to form a final sequence representation of a user profile. The context sets at different time points can include different context types and different context values, which reflects the context and user behaviour dynamics. Finally, we propose a dynamic update strategy that incorporates real-time data changes into the model over online sites. We summarise our contributions as follows:
+(1) We propose a novel Dynamic Bi-layer Graph (DBIG) model that consists of a contextgroup pointwise mutual information graph (CGPMIG) and a TCG. CGPMIG captures the relevance between contexts and user interests, while TCG contains the probability of a transaction happening under various contexts.
+(2) We integrate DBIG and BERT to form a new architecture, Bidirectional Context-Aware Sequential Recommender System (Bi-CASER) that exploits the local contexts from a specific user's transactions and global contexts that, to predict the next item in bidirectional ways. The local contexts of a given user u are derived from u's transactions, while the global contexts of u are innate contexts inferred from his/her own local contexts or from the contexts of his/her similar users. While the local contexts can predict the next-item that matches the sequential behaviours of a user, the global ones identify the items meeting her inherent interests.
+(3) We propose a user cluster structure-based update strategy that adaptively updates Bi-CASER in an incremental manner. We conduct tests over five benchmark datasets to verify the effectiveness and efficiency of Bi-CASER.
+2 RELATED WORK
+We review existing research closely related to our work, including context-aware recommendation, sequential recommendation, and context-aware sequential recommendation.
+2.1 Context-Aware Recommender System
+Context-aware recommendation appears to be pretty promising as a means of addressing the importance of contexts in online items and user transactions [1]. Typical examples include pre-set contexts [28, 46, 47, 49], dynamic contexts [48], and dynamic contexts with importance difference [21, 22].
+In [28], Ren et al. proposed a tripartite location, queries, and web content graph to model the user's behaviour across the physical and cyber spaces. The authors confirm the strong interdependencies between user's spatial behaviour, user's queries, and browsing history through three applications on location, query and Web content recommendation. In [46], Zhou et al. fuse the content and social relevance to identify the relevant videos for online sharing communities. Meanwhile, in [47], Zhou et al. exploit the contextual information of social users to enhance the video recommendation to multiple social users. These approaches pre-set the contexts used for the recommendation, and ignore the personalisation of social contexts. In real applications, different users pay more attention to different social contexts depending on their situations. For example, for
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:4
+
+X. Zhou et al.
+
+purchase activities, a student may care about the product price, while a Professor may care about the quality of the product. Thus, the contexts used in these existing recommendation approaches may not be optimal for the real-world situations. Further, in [49], Zhou et al. embed the user influence and temporal information into a Bi-Layer HMM Model to predict the next media category interesting a consumer for the media recommendation over streams. These approaches exploited the contexts to improve the quality of recommendation in social communities. However, in dynamic online environment, the importance of media contexts with respect to certain datasets or different applications may be different. Fixing the contexts used in recommendation will unavoidably cause the decreasing of recommendation quality cross different media communities.
+Recent approaches [21, 22, 48] support the different importance of contextual information when making recommendations. In [48], Zhou et al. identify the optimal features based on the correlation between a feature and a feature set to remove any redundant features in a dataset. An approximately optimal feature set is identified for the content-context interaction graph-based social recommendation. In [22], Lumbantoruan et al. learn the priorities of different contexts for a user by conducting the interactions with her/him. In [21], Lumbantoruan et al. capture different importance of contexts for a user using her/his review ratings and the metadata in her/his history transactions by the interaction between target users and the recommender system. These recommendation techniques have shown to be the backbone of many successful state-of-the-art recommender systems. However, they have not addressed the sequential patterns of user preferences. In this work, we aim to capture the dynamics of the user's sequential behaviours that are context-sensitive and may change over time, to improve the sequential recommendation quality.
+2.2 Sequential Recommender Systems
+Sequential recommendation has been addressed using many approaches. Typical approaches can be categorised into three types [37]: (1) traditional sequence models; (2) latent representation models; and (3) deep neural network models. Traditional Sequence Models. Sequential pattern mining and Markov Chain (MCs)-based recommender systems are two typical approaches in this category. Yap et al. [42] proposed personalised sequential pattern mining by learning the important information about each user. Although simple and straightforward, sequential mining usually ignores the infrequent patterns and leads to the recommendation of the most popular items. The MC-based approaches [5, 7, 11] model user sequential behaviours by learning the transition graph of the user's consumed items and making recommendations based on the user's K recent actions. Garcin et al. [7] proposed news recommendation by using explicit observations and current browsing behaviours of a user to measure the transition probability of the sequence. Feng et al. [5] proposed a next-POI recommendation that uses Euclidean distance to calculate the transition probability. He et al. [11] personalise the sequential user behaviours by combining similarity-based methods and high-order MCs for predicting the next interested item. A potential issue with these MC-based recommendation is their assumption that the current interaction is dependent on one or a few previous interactions. This assumption limits the model's ability to capture long-term preferences and long-term sequential dependencies. Latent Representation Models. Several latent representation models have been proposed for sequential recommendation [10, 14, 16, 25, 30, 35, 36]. Hidasi and Tikk [14] and Rendle et al. [30] addressed more complex and implicit dependencies by utilising tensor and matrix factorization (MF) to model the interactions between the users and the items. Specifically, in [30], Rendle et al. proposed a Factorized Personalized MC (FPMC) which integrates MF with first-order MCs to predict the next basket recommendation. This method incorporates the benefits of both MF and MC by capturing the general user preferences with MF and the time sequence with a
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:5
+
+non-personalised transition matrix with MC. However, these approaches are vulnerable to data sparsity, and therefore cannot produce an ideal recommendation.
+Other approaches [10, 16, 25, 35, 36] learn the latent representation for each user and item by encoding all the user-item interactions in a sequence into a latent space. Specifically, in [10], He et al. use Euclidean distance to calculate the third-order interaction scores between users, their previously consumed items, and their next item. Wang et al. [35, 36] use the latent representation as the input to a network to further calculate the interaction's score. Qin et al. [25] keep the collaborative relations among users and items using cross-neighbour relation modelling, and incorporate user and item-side historical sequences to capture the user and item dynamics. In [16], Kabbur et al. proposed FISM that learns the representation of item-to-item using MF without the explicit modelling of user representations. These approaches have proven their good potentials because of their great efficiency, effectiveness, and simplicity. However, they ignore the time dependency of social user behaviours within and across sessions, and the importance of contextual information in sequential user behaviours. Deep Neural Network Models. The building of deep neural network models is generally based on Recurrent Neural Network (RNN) [13, 15, 40], Convolutional Neural Network (CNN) [8, 32, 33], and Graph Neural Network (GNN) [20, 44]. In [13], Hidasi et al. introduced GRU4Rec model by utilising a session-parallel, mini-batches-based output sampling and ranking loss function. Jannach et al. [15] combined GRU4Rec with the k-Nearest Neighbor (kNN) method in a weighted hybrid approach. In [40], Wu et al. employed Long Short-Term Memory (LSTM) to model temporal dynamic movie recommendations that can predict changes in future user preferences. Even though RNN-based methods have shown an impressive capability in modelling sequences, their performance is limited for longer sequences due to the high training cost [4].
+Several CNN-based approaches have been proposed for sequential item recommendation. In [8], Gong et al. adopted Attention-Based CNN for hashtag recommendation. They employed an attention layer to weigh each word according to its contexts, and the multitask to calculate the probability of the candidate hashtags to be recommended. In [33], Tay et al. represent each user or item as a sequence of reviews. The matched items are predicted based on the most important reviews and words identified by using the multi-pointer co-attention networks. In [32, 33], items are predicted based on the most important reviews and words identified by the multi-pointer coattention networks and convolutional sequence embeddings. CNN-based approaches can well capture the dependent relationship of transactions for a particular user. However, they assume that a user's sequential behaviours are rigid and can be modelled in one temporal direction only. This shortcoming can be tackled by applying an attention mechanism [31, 36]. BERT [3] as a multilayer multi-head self-attention transformer is one of the most recognised deep neural networks (DNN) that enable the learning of sequence in bidirectional ways, and has been employed for item recommendation [31]. However, this BERT-based recommendation [31] ignores the influence of social contexts on user preferences.
+2.3 Context-Aware Sequential Recommender Systems
+Several notable works have taken into account the impact of contextual information in contextaware sequential recommendation [6, 18, 27, 43]. In [18], Liu et al. proposed CA-RNN that captures the external situations such as time, location, and weather that influence the user's behaviours. In [27], Rakkapan et al. utilised RNN to capture both contexts and sequential information simultaneously. The approach derives the time period between transactions from the input contexts such as the time of day and the day of a week. However, these aforementioned approaches only capture the value of static contexts identified beforehand. In [43], Yuan et al. proposed ACA-GRU, which incorporates four categories of contexts: input context, correlation context, static interest
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:6
+
+X. Zhou et al.
+
+Table 1. Notation
+
+Symbol
+u I o(r , s) c(r , s) #w # h A A^ W X f d r, s
+
+Definition and Description
+a user set of n items: I = {i1, · · · , in } the number co-occurrence of context r , s similarity between context r and s number of sliding windows number of clusters the hidden dimension layer adjacency matrix context graph of matrix A weight matrix nodes matrix context frequency transaction contexts
+
+Defined in (Section)
+3 3 3.1.1 3.1.1 3.1.1 3.1.1 3.1.2 3.1.2 3.1.2 3.1.2 3.1.2 3.1.2 3.1.2 3.1.2
+
+context, and transition context for context-aware sequential recommendation. In [6], Fu et al. adopted BERT with each item's name as a context to find the relevance of items. Even though these two approaches have incorporated the contexts in a bidirectional manner, they ignore the relevant contexts to the current one.
+In this work, we aim to capture the user's sequential behaviours and contexts dynamically. We utilise the contexts derived from the user's transactions such as an item's metadata and/or users reviews, and learn the user's local preferences based on her history transactions, and global preferences based on the common user behaviours of her connected users. As such, all the items relevant to the user's preferences are captured. The notations used in this article are listed in Table 1 for easy reference.
+3 DBIG-BASED RECOMMENDATION
+The input of Bi-CASER is a series of historical transactions from a target user u, namely in the format of which target user u consumes item i given n contexts of u and contents of i. Bi-CASER returns a list of items I which have the highest probabilities of being consumed by u in the next step. As depicted in Figure 1, Bi-CASER consists of three parts. First a dynamic bi-layer graph is constructed to capture the relationships among contexts and those between transactions and contexts. Then, the representation of local and global user behaviours are learnt by self-attention mechanism with BERT, to predict a list of next items. Finally, we update the model to reflect the new sequential user interests.
+3.1 DBIG Model
+DBIG has two layers. The bottom is a CGPMIG capturing the global context relationships. The upper is a TCG indicating the probability of a transaction under each context.
+3.1.1 CGPMIG. User contexts are dynamic and may change over time, leading to the dynamics of sequential behaviours. Thus the predefined static contexts such as a day of the week or time interval of transactions will not accurately reflect the real user context preferences. A better representation of the user's sequential contexts and behaviours is required for high quality recommendation. Intuitively, user reviews and item metadata generally reflect users' sequential contexts
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:7
+
+Fig. 1. Architecture of Bi-CASER.
+and behaviours. For instance, when users watch a movie, their reviews may indicate that one user likes a particular actor, the storyline, the happy ending, and the soundtrack music, while another likes the nice end, the soundstripe, and plot. This information will be treated as the relevant contexts for the corresponding user. Compared to the static contexts, these reviews indicate user's interests in a clearer way. However, relying solely on reviews to capture comprehensive user's contextual preferences is insufficient. We also need to identify the coupling behaviour of these contexts by their connections. For example, "storyline" is an important context in a user's review, the model should be able to identify plot, narrative, outline, and scenario as important contexts as well. Based on this intuition, we construct the context graph to learn the connections between contexts in a data collection and to enable the learning of user behaviours.
+Contexts in this work indicate the aspects under which a user makes a transaction, and the user's behaviours or intentions on this transaction. Different users may have various contexts for a transaction. Likewise, a user may conduct various transactions under a number of fixed contexts. Considering the uniqueness of contexts across users and their dynamics, we personalise the contexts for a dataset. Given a dataset, we extract the contexts of user transactions by analysing all the item metadata such as title and genre, and all the comments of all the transactions on the items. As shown in Figure 2, given three transactions shown in Figure 2 (a), we first clean all the comments and metadata by removing the special characters such as punctuation mark and all stop words such as word "this" as shown in Figure 2 (b). Then all the cleaned comments and metadata are split into words with BERT to generate a number of sets, each of which contains the contexts extracted from a transaction, as shown in Figure 2 (c). Finally, all these words form a context set as shown in Figure 2 (d), which are then used as the inputs for the context graph construction.
+We aim to predict the next items with the highest probabilities of being recommended to a target user. This needs to identify all items that have contexts relevant to the current contexts of the user. To achieve this, we need to construct a model that captures the coupling behaviours of all the contexts extracted from a dataset. Clearly, a set of independent contexts cannot reflect the context coupling behaviours. We design a Context-Group Pointwise Mutual Information Graph
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:8
+
+X. Zhou et al.
+
+Fig. 2. An example of context extraction from three transactions in pet-supplies dataset.
+
+(CGPMIG) model over a set of extracted contexts. Each node in CGPMIG is a context and the edge between contexts indicates their correlation. To capture this correlation, we can simply calculate the word co-occurrence or Normalized-Pointwise Mutual Information (NPMI) of two connected contexts. However, neither word co-occurrence nor NPMI captures the semantic similarity of contexts. For example, singing and contest are irrelevant but misidentified as relevant, as they frequently appear as a context pair in transactions. We propose Grouped Normalized Pointwise Mutual Information (GNPMI) for the edge calculation between contexts. All the contexts in a dataset are clustered into groups. Each group includes a set of semantically related contexts that are interchangeable in edge calculation.
+Given a dataset, we convert each of its transactions into a vector using T f id f V ectorizer .1 Then, all these transactions are clustered using K-Means [24] based on the K-L distance of each transaction pair. The edge between two contexts is calculated based on the probability of the context pair appearing in the same transactions and the probability of this context pair appearing in the same clusters. GNPMI incorporates the semantic similarity between contexts, which gives more explainable information of the context occurrence. Using GNPMI, singing and contest in our example are identified as irrelevant semantically. Given two contexts r and s, the GNPMI is computed by:
+
+GN PMI (r , s) = - 1 · log o(r , s)  c(r , s), (1) lo o(r , s) o(r ) · o(s)
+
+where c is the context similarity, o is the co-occurrence of contexts as a pair or as a single context
+
+as shown in Equation (2).
+
+o(r , s) = #w(r , s)/#w.
+
+(2)
+
+Here, w(r , s) denotes the number of transactions containing both r and s in a window and w is the number of transactions in it. The context similarity c(r , s) is calculated by:
+
+c(r , s) = (-1/#) · log(#(r , s)/#),
+
+(3)
+
+where # denotes the number of clusters in a dataset, #(r , s) is the number of cluster containing a context pair (r , s). The intuition behind Equation (3) is a pair of contexts in a common cluster tend to be similar to certain extent. A context pair in a small number of common clusters indicate the high similarity of them, while the pair of contexts in a large number of common clusters are less
+
+1 https://scikit- learn.org/stable/modules/generated/sklearn.feature_extraction.text.Tfidf Vectorizer.html
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:9
+
+Fig. 3. CGPMIG and TCG graph examples.
+similar due to their low clustering quality. The value range of GNPMI is [-1, 1]. A positive value implies a high semantic correlation of contexts, while a negative one indicates little semantic correlation. An edge is created between two contexts if their GNPMI is bigger than 0. With CGPMIG, all the contexts relevant to the current ones of a target user can be captured. Figure 3 (a) depicts a CGPMIG. Here, each node is a context, and a edge weight is the GNPMI value between two nodes, indicating their relevance probability. For example, contexts narrative and plot have a relevance probability 0.95. Using CGPMIG, we can expand the sequential contexts of users. For example, in Figure 2, a user's sequential contexts are "two, dogs, love, toy, still, standing, and week". By finding the relevant contexts over CGPMIG, they can be populated to "two, dogs, puppy, canine, love, like, favourite, toy, play, still, standing, and week", where the italic font words, puppy, canine, like, and favourite, denote the expanded contexts using the CGPMIG. These enriched users' contexts will be the input for all layers of Bi-CASER, including TCG and BERT.
+3.1.2 Transaction Context Graph. Using CGPMIG, we can describe the semantic relationship among contexts. However, to capture a comprehensive user's contextual preference, sequential user contexts need to be identified to recognise the situation under which a transaction is conducted, but not achievable using the context graph only. An ideal model should be able to capture the inherent general contexts of a user and her instant contexts on a given transaction. To address this challenge, we incorporate all the transactions of users in a dataset into the context graph to form an extended graph layer of DBIG called TCG, whose vector representation is constructed by Graph Convolutional Network (GCN). Here, we only use GCN as a tool for learning the vector representation of TCG. To ensure the same format of input across Bi-CASER, we use BERT tokenizer to extract the contexts from each user transaction by applying the context extraction above. Then, the extracted contexts are used for TCG construction that captures the relationships between each transaction and all the contexts of a dataset. TCG is another layer of DBIG on the top of CGPMIG. The output of CGPMIG is an m × m adjacency matrix of contexts, which will be the input of TCG for the prediction of transaction happening. Extending CGPMIG, a TCG is a network structure including two types of nodes. TCG and CGPMIG share the same context nodes, while TCG is a bipartite graph where a node is a context or a transaction. Note that the dash lines in TCG are actually those in CGPMIG, indicating that TCG and CGPMIG are connected with each other. An edge in TCG denoted as a solid line represents the relationship between a transaction and a context, indicating the probability of this transaction happening under this context. Figure 3(b) shows a TCG with two transactions and three contexts.
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:10
+
+X. Zhou et al.
+
+In TCG, we need to calculate the relevance between a transaction described as its id and a context. Given a transaction node t and a context node c, their edge weight can be calculated using different metrics such as TF-IDF, Pearson's correlation coefficient [48], Bag Of Words (BOW), sequential dependence model (SDM) [23]. While Pearson's correlation has an assumption on normal distribution of the variables, SDM assumes that all pairs of sequential terms from a query or document are dependent. These may not be true for real world data. While BOW has no assumption, it ignores the importance of words in a document set. TF-IDF has no any assumption for the statistics of words, differentiates the importance of words in a single document and the whole collection, and is efficient and simple for matching words in a query to relevant documents. Thus, we choose it for the edge construction between transactions and contexts, which indicates how important a context is to a transaction in a dataset and is calculated by:
+
+ejd = fjd · log((1 + |d |)/(1 + |d j |)) + 1 ,
+
+(4)
+
+where fjd is the frequency of context j in transaction d, |d | the total number of transactions, d j the
+
+transactions with j.
+
+Given a bottom layer CGPMIG, we represent them as an adjacency matrix A with m ×m context
+
+dimension with identity matrix I added to it, and the upper layer TCG as matrix X with n × m
+
+dimension, where n is the number of transactions in datasets. Then, we learn the representation
+
+with two-layer GCN. In first layer, three matrix X , A, and W are converted into one matrix that will
+
+be used as the input for the second layer. The output of the second layer represents the probability
+
+of each transaction towards the class prediction, indicating if a transaction will happen. The first
+
+layer GCN [33] is formulated by: H = XnmA^mmWmh. Here, H is the output of hidden layer. W is the weight matrix of the hidden layer, which is a learnable parameter in each layer of GCN. A^ is
+
+the normalised symmetric adjacency matrix of CGPMIG with m × m context dimensions, defined
+
+as:
+
+A^
+
+=
+
+D-
+
+1 2
+
+AD-
+
+1 2
+
+,
+
+where
+
+D
+
+is
+
+the
+
+diagonal
+
+node
+
+degree
+
+matrix
+
+of
+
+A^.
+
+X A^
+
+extracts
+
+the
+
+contexts
+
+rel-
+
+evant to those in user transaction X from the CGPMIG. The output of the first layer is used as the
+
+input for the second GCN layer. Applying Rectified Linear Unit (ReLU) [31] as the activation
+
+unit, the second layer GCN is calculated by: GU CG = ReLU (XnmA^mmWmh)Whp , where every row
+
+of Xnm is a vector containing user's sequence transaction in the format of BERT word embedding,
+
+h is the hidden dimension layer (the dimension of the output for each layer) and p is the predic-
+
+tion class (if a transaction will happen or not). GUCG is the embedding representation of TCG.
+
+Whp is the full-connection layer that makes embedding be in accord with BERT embedding. TCG
+
+can extract all the contexts from CGPMIG that are relevant to each context in users' transactions through XnmA^mm. This enables the model to capture all the relevant candidate items to be eval-
+
+uated for next item prediction. The output of this layer is a set of n-dimensional user transaction
+
+vectors, where each dimension value shows the importance of corresponding context in this user
+
+transaction. These vectors are feed into the self-attention layer for next item prediction.
+
+3.2 Attention Mechanism with BERT
+We augment each context with its similar contexts and learn its importance in a user transaction. However, the importance dynamics of each context over a transaction sequence has been overlooked. This problem can be solved using the attention mechanism. The output of the previous layer and the tokenized user sequence transaction are fed into BERT to deduce the weight of each context dynamically.
+3.2.1 Priority of Context. Using TCG, we can represent all relevant contexts for each context in user's transactions. However, TCG treats all the contexts as a set, which ignores the context order in user's contextual preferences. The context order is important for understanding the user's
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:11
+
+behaviour, as a user generally conducts sequential activities. For example, a user on a holiday abroad prefers to first complete her travel visa before booking a hotel in the destination city. To achieve this, we need to construct a model that accurately captures the sequence order of contexts and the importance of contexts for all user transactions in dataset. The bidirectional order representation of all transactions in a dataset can be generated by using BiLSTM [2] or BERT [3]. To select an appropriate method for this task, we conduct a set of preliminary tests over IMDB movie review dataset2 using BiLSTM and BERT. The precision of BERT is 0.92 while that of BiLSTM is 0.85. Thus, we apply BERT to learn the dynamics of contexts over a series of all transactions.
+
+3.2.2 Self-attention with BERT. We operate with a Query (Q) against a key (K), and value (V ), as Equation (5) [36].
+
+Attention(Q, V , K) = So f tmax (QKT )/ dk V ,
+
+(5)
+
+where dk is the number of contexts to be learned. BERT receives the sentences in a document corpus pre-processed using BERT tokenizer as the input. Each sequence is started using the special token "CLS". We set the maximum context sequence input length for both BERT and TCG to 200 and padding 0 when it is less than 200 characters.
+We adopt BERT tokenizer to user sequence transactions to extract position embeddings and token embeddings, which are added with our TCG vector to generate the final sequence representation. In particular, given three embedding vectors of a transaction including the TCG embedding vector Vtc, the position embedding vector Vp and the token embedding vector Vt , the final representation of a transaction is Vtc+Vp +Vt . For a series of transactions, its representation is formed by ordering its transaction representations temporally. The representation of each transaction sequence is feed into BERT. Following [20], the attention score for each context is calculated by the Equation (5). General preferences and the instant user preferences are fully integrated after layerby-layer interaction into 12-layer and 12-head of self-attention encoder. The final embedding at the last layer of BERT is fed in a fully connected layer for classification, where the predicted label y^n is calculated. We utilise BertAdam as the training optimiser of our model and the cross entropy loss for measuring model performance in conducting the prediction by:
+
+1N
+
+Lun = -
+
+yn · lo y^n + (1 - yn) · lo(1 - y^n) ,
+
+(6)
+
+N n=1
+
+where yn is the ground truth labeled in dataset, y^n the predicted label, N the number of transactions. yn and y^n indicate if an item will be consumed by a user (1) or not (0).
+
+3.3 Dynamic Sequential Maintenance of Model
+In online sites, the dynamic data updates may introduce new user preferences. Thus Bi-CASER needs to be adjusted to avoid a significant loss in recommendation quality. Retraining Bi-CASER whenever the new data arrives incurs high time cost. We propose an incremental model update algorithm to maintain Bi-CASER as in Figure 4. Firstly, we cluster the new data by K-Means to the same number of groups as in dataset, and calculate each cluster center (line 3). Then, we calculate the distance of the new cluster to its nearest cluster in dataset, and find the maximum distance (lines 2-5) based on K-L distance. We compare the maximum distance to the maximum intra-class cluster of the dataset to decide the status of transaction clusters. Finally, Bi-CASER is updated when one of the new cluster distances is higher than the maximum intra-class cluster (lines 6-8).
+
+2https://ai.stanford.edu/~amaas/data/sentiment/
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:12
+
+X. Zhou et al.
+
+Fig. 4. Model dynamic update.
+The intuition behind this incremental update is that the new arrival data especially with the new contexts may bring the new perspective to the current recommendation model. The Bi-CASER model can capture this new information by embedding the new data to the inputs of our model, TCG and context embedding. Once we update the TCG and context embedding, we can update the Bi-CASER model to reflect the new preferences of social users.
+Given n training data, m contexts, and two p class to predict, the time cost of Bi-CASER for retraining the data is O(n2 + nmp). The cost is dominated by the attention-mechanism O(n2) [38]. As the time cost heavily depends on the number of transactions and contexts, update with less data will make the training faster. With the incremental update, the training is performed over the incoming data, which needs much lower cost due to its much smaller data size compared with the whole dataset.
+4 EXPERIMENTAL EVALUATION
+In this section, we examine the effectiveness and the efficiency of the proposed Bi-CASER framework by comparing with the state-of-the-art recommendation approaches, evaluate the effect of different model components and visualize the sequence dynamics of social user behaviours and contexts.
+4.1 Experimental Setup
+Following [17, 19, 31, 32], we ran our experiments on five public benchmark datasets for sequential recommendations, including three Amazon datasets: pet-supplies, beauty and cell phones; and two versions of MovieLens datasets (ml-1m and ml-20m with 1 million and 20 million ratings, respectively) [9]. The Amazon datasets have been used by most of state-of-the-arts sequential recommender systems for evaluation separately, thus we do our evaluation in the same way. The MovieLen datasets contain different movie categories, which can prove our system is more general. We omit the items with less than 15 interactions and users with less than 5 reviews. We use more stringent threshold for the data preprocessing in evaluations because extremely small threshold for items will have sparse context information. We use the same data preprocessing setting for all the compared methods for the fair performance comparison.
+Following [18, 27], we split the dataset into three parts: training, test, and validation. Specifically, we sort the ratings according to their time sequence, utilising 80% of the data as the training set, 10% as the test set, and 10% as the validation set. As [39], a user likes an item when she rated it higher than 3 out of 5 rating-scale and change them to 1 and 0 otherwise. The datasets are described in Table 2.
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+Table 2. Dataset
+
+Dataset
+beauty phones pet supplies ml-20m ml-1m
+
+#users
+22,363 27,879 740,985 7,120 6,040
+
+#items
+12,101 10,429 103,288 130,642 3,706
+
+#actions
+198,502 194,439 1,235,316 20,000,000 1,000,209
+
+avg.transac.
+8.88 6.90 1.60 2,808.00 165.59
+
+14:13
+
+We have released the datasets3 and the source code4 for this research.
+4.2 Evaluation Methodology
+We compare the proposed methods with nine typical state-of-the-art baselines, BPRMF [29], NeuMF [12], CDAE [41], CaSer [32], ASReP [19], BERT4Rec [31], S3Rec [45], MMInfoRec [26], and SASRec [17], that categorised into three groups: (i) Three classic ranking-based recommendation methods (including 2 deep learning recommendation methods); (ii) Four sequential recommendation methods based on CNN, self-attentive architecture, or contrastive learning, and (iii) Two bidirectional sequential item recommendation approaches using BERT.
+-- Bi-CASER: This is our proposed model that exploits CGPMIG graph, TCG graph and BERTbased self-attension transformer for sequential recommendation.
+-- BPRMF [29]: Bayesian Personalized Ranking with implicit feedback (BPRMF) is a classic method for optimising MF by incorporating implicit feedback to learn personalised rankings.
+-- NeuMF [12]: This is a CF neural network architecture that combines the linearity of MF with the non-linearity of DNNs to model user-item latent structures.
+-- CDAE [41]: This model utilises the concept of denoising auto-encoder to reconstruct the full user-item preferences from observed user-item interactions.
+-- CaSer [32]: Convolutional Sequence Embedding (CaSer) is a popular sequential recommendation, which is based on the CNN method by applying convolutional operations on the embedding matrix.
+-- ASReP [19]: This is an augmenting sequential recommendation with pseudo-prior items, which improves the recommendation quality by augmenting short sequences.
+-- BERT4Rec [31]: This model employs the deep bidirectional self-attention to model user behaviour sequences, which is considered as the best practice of existing recommender systems.
+-- S3Rec [45]: This model employs self-attentive neural architecture-based learning, which utilize the intrinsic data correlation to derive self-supervision signals and enhance the data representations via pre-training methods for improving sequential recommendation.
+-- MMInfoRec [26]: This model uses an end-to-end contrastive learning scheme for sequential recommendation.
+-- SASRec [17] employs an attention mechanism to capture long-term semantics for sequential recommendation.
+Following [17, 31, 41], we evaluate the performance of the compared methods via Precision@N and Normalized Discounted Cumulative Gain (NDCG@N). Given R^1:N as a list of top N recommended items and R as the last action in user's sequences, the Precision@N is computed by
+3 https://drive.google.com/drive/folders/1hyRQL9RmTdev152swx0hbKJ1A9GQGPYS?usp=sharing 4 https://drive.google.com/drive/folders/1jL1ZJ3MP Ulrp7TR2B7j03rjMFRGV0Q WT?usp=sharing
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:14
+
+X. Zhou et al.
+
+Fig. 5. Precision effect of context clustering.
+Equation (7). Prec@N = R  R^ 1:N . (7) N
+With N  {5, 10}, the NDCG) is calculated by Equation (8).
+p 2×r elp -1
+NDCGp = r =1 lo2(r +1) |r el |p 2×r elp -1 , (8)
+r =1 lo2(r +1)
+where relp is the relevancy of the recommended item at position p. We evaluate the efficiency of our approach in terms of the overall time cost of sequential recommendation. Tests are conducted on Intel Core i7-2600 @ 3.40 GHz, RAM 8.00 GB with 64-bit system.
+4.3 Parameter Setting We extract the embedded context vectors and document vectors from the BERT and GCN layers built at the same learning process. We set all the default parameter values for this work following the settings from BERT [34]. Specifically, we use 12 multi-head attentions and the BertAdam optimiser, and set the encoder stack to 12, the total number of epochs for learning to be 9, the batch size to be 16. We use bert-based-uncased as the BERT pretrain model. The learning rate is 8e-6, and the weight decay rate is 0.001. We set the sequence length maximum to 200, padding 0 if the length is shorter than 200, and the hidden size is 768. For the baselines, we use the authors'code and well-tuned the parameters for each dataset following the discussion in the corresponding paper.
+4.4 Evaluation on Effectiveness We test the effect of cluster size and dynamic update, and compare our solution with existing competitors in terms of effectiveness.
+4.4.1 Effect of Context Clustering. We evaluate Bi-CASER over different sizes of clusters, and report the test results over five benchmark datasets. Figures 5(a)-6(b) show the performance comparison of using 2, 3, and 4 clusters in term of NDCG@N and Prec@N (N={5, 10}). Clearly, for all datasets, the performance increases greatly with the increase of cluster number from 2 to 4, and keeps steady with the further increase of cluster number after 4. It is reasonable since with 4 clusters, the model can well capture the relationship among contexts already. Considering the trade-off between effectiveness and efficiency, we set the default cluster size to 4 for all datasets.
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:15
+
+Fig. 6. NDCG effect of context clustering.
+
+Table 3. Effectiveness Comparison of Different Methods Over Beauty Dataset
+
+Metric BRPMF CDAE NeuMF CaSer ASReP Bert4Rec S3Rec MMInfoRec SASRec Bi-CASER Improve
+
+Pre@5 0.019 0.001 0.006 0.008 0.119 0.077 0.092 0.007 0.063 0.131 10.08 %
+
+Pre@10 0.016 0.001 0.006 0.009 0.066 0.151 0.056 0.006 0.042 0.225 49.01%
+
+NDCG@5 0.032 0.001 0.007 0.399 0.477 0.459 0.344 0.021 0.240 0.648 35.85%
+
+NDCG@10 0.041 0.002 0.012 0.413 0.500 0.694 0.378 0.028 0.273 0.699 0.72%
+
+4.4.2 Performance Comparison. We evaluate the effectiveness of our proposed Bi-CASER framework by comparing with 9 existing competitors over five benchmark datasets. Tables 3-7 show the comparison of Bi-CASER framework with the competitors in terms of two metrics, Precision@N and NDCG@N over five benchmark datasets. Here, the best results of all models on five benchmark datasets are reported, with bold text indicating the best result, and underlined text indicating the second-best. We compute the delta improvement between Bi-CASER's performance and that of the second-best competitor in the most majority of cases. Here, "delta improvement" means the percentage of the best method outperforming the second-best method. When another competitor outperforms our Bi-CASER, we calculate the delta with the best result, which shows how our proposed sequential recommendation approach is close to it.
+As we can see from the reported results, our Bi-CASER framework significantly outperforms other existing competitors almost over all datasets and metrics. Bi-CASER can surpass the competitors because of two reasons. First, our Bi-CASER captures more comprehensive social users' preferences based on their instant contexts and general relevant contexts. Therefore, the current interests of a target social user with respect to different items can be accurately predicted. Second, Bi-CASER well identifies the relevant items that represent the dynamics in user's sequential contexts. Therefore, the user interest changes can be well reflected in the prediction of the next
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:16
+
+X. Zhou et al.
+
+Table 4. Effectiveness Comparison of Different Methods Over Phones Dataset
+
+Metric BRPMF CDAE NeuMF CaSer ASReP Bert4Rec S3Rec MMInfoRec SASRec Bi-CASER Improve
+
+Pre@5 0.013 0.001 0.009 0.015 0.109 0.094 0.095 0.007 0.088 0.159 45.87 %
+
+Pre@10 0.012 0.001 0.008 0.022 0.067 0.168 0.061 0.006 0.055 0.201 19.64%
+
+NDCG@5 0.029 0.001 0.020 0.241 0.389 0.578 0.349 0.023 0.323 0.687 18.86%
+
+NDCG@10 0.040 0.001 0.026 0.249 0.433 0.593 0.391 0.030 0.359 0.694 17.03 %
+
+Table 5. Effectiveness Comparison of Different Methods Over Pet-supplies Dataset
+
+Metric BRPMF CDAE NeuMF CaSer ASReP Bert4Rec S3Rec MMInfoRec SASRec Bi-CASER Improve
+
+Pre@5 0.183 0.015 0.012 0.235 0.084 0.179 0.087 0.004 0.079 0.193 7.82%
+
+Pre@10 0.211 0.013 0.011 0.312 0.055 0.253 0.057 0.003 0.051 0.266 5.13%
+
+NDCG@5 0.089 0.032 0.029 0.164 0.303 0.291 0.311 0.011 0.287 0.311 0
+
+NDCG@10 0.116 0.045 0.039 0.139 0.345 0.355 0.356 0.016 0.324 0.381 7.02%
+
+interested item. CDAE performs worst because it only relies on the user-item interactions. However, in real applications, a large number of online users are inactive, leading to the sparsity of interaction information. Consequently, no enough user-item interactions could be used for recommendation, thus the performance of recommendation using CDAE cannot be guaranteed.
+For the NDCG@5 and NDCG@10 over ml-20m data, ASReP and SASRec outperform our BiCASER. This is because our Bi-CASER framework focuses on capturing the dynamic social contexts. However, the social contexts are sparse in ml-20 dataset, which limits the performance of our Bi-CASER framework. Meanwhile, ASReP augments these sparse contexts, which ensures the stable recommendation performance. Thus, our Bi-CASER outperforms over other existing competitors for most of cases, and is comparable to the best SOTA competitors ASReP and SASRec for the dataset with sparse contexts (ml-20m).
+4.4.3 Effect of Sequential Model Update. We test the effect of our sequential model update strategy by presenting the effectiveness performance change of our model given the new arrival of data. Specifically, we split the dataset into train, test, validation, and new data as 80%, 10%, 5%, and 5%, respectively. For the new streaming data, we evaluate the performance of our proposed Bi-CASER framework across five batches of streaming data: they are 20%, 40%, 60%, 80%, and 100% of new
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:17
+
+Table 6. Effectiveness Comparison of Different Methods Over ml-20m Dataset
+
+Metric BRPMF CDAE NeuMF CaSer ASReP Bert4Rec S3Rec MMInfoRec SASRec Bi-CASER Improve
+
+Pre@5 0.186 0.027 0.184 0.218 0.153 0.222 0.174 0.016 0.178 0.238 7.21%
+
+Pre@10 0.160 0.023 0.157 0.201 0.087 0.312 0.094 0.013 0.095 0.382 22.44%
+
+NDCG@5 0.199 0.029 0.195 0.329 0.588 0.449 0.710 0.050 0.740 0.553 33.82%
+
+NDCG@10 0.184 0.027 0.177 0.387 0.623 0.573 0.733 0.065 0.761 0.599 27.05%
+
+Table 7. Effectiveness Comparison of Different Methods Over ml-1m Dataset
+
+Metric BRPMF CDAE NeuMF CaSer ASReP Bert4Rec S3Rec MMInfoRec SASRec Bi-CASER Improve
+
+Pre@5 0.371 0.058 0.215 0.384 0.136 0.399 0.128 0.016 0.143 0.605 51.63%
+
+Pre@10 0.507 0.062 0.194 0.385 0.079 0.548 0.077 0.013 0.082 0.621 13.32%
+
+NDCG@5 0.157 0.070 0.235 0.373 0.508 0.474 0.469 0.048 0.549 0.699 27.32%
+
+NDCG@10 0.123 0.070 0.222 0.352 0.546 0.482 0.513 0.065 0.583 0.606 3.95%
+
+data. We incrementally update the Bi-CASER model given the new data and use the new model to predict the test data.
+Figure 7 shows the performance change trend of Bi-CASER framework with the updated data size change. As we can see, the performance of our Bi-CASER framework has been well kept by the incremental update of the model in terms of N DCG@10 for all datasets. With the increasing of updated data size, both the precision and NDCG of our Bi-CASER framework slightly decrease for all these datasets. On the other hand, we notice that the effectiveness of our Bi-CASER framework with dynamic updates still outperforms the existing competitors as shown in Figure 7 and Tables 3-7. This has further proved the superiority of our Bi-CASER framework over the state-ofart sequential recommender systems in dynamic environment.
+4.5 Evaluation on Efficiency
+We evaluate the efficiency of our approach by measuring the time cost of recommendation and that of Bi-CASER framework maintenance for dynamic social updates.
+4.5.1 Recommendation Time Cost. We evaluate the efficiency of our Bi-CASER framework by reporting the recommendation time cost of our B-CASER and three state-of-the-art
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:18
+
+X. Zhou et al.
+
+Fig. 7. Effect of incremental model updates.
+
+Table 8. Comparison of Sequential Recommendation Time Cost (Milliseconds)
+
+Dataset
+beauty phones pet supplies ml-20m ml-1m
+
+Caser
+3,781 698
+2,841 1,277
+895
+
+AsReP
+3,299 680
+2,789 1,239
+820
+
+Bert4Rec
+3,301 693
+2,807 1,247
+811
+
+Bi-CASER
+3,441 681
+2,797 1,240
+825
+
+recommendation approaches over five datasets in Table 8. As we can see from the results, there is no significant time difference across these recommendation approaches, regardless of the number of features used in their models. Our Bi-CASER has kept the high effectiveness performance than the existing competitors with reasonable and workable additional time cost. This has further proved the superiority of our Bi-CASER-based sequential recommendation. Comparing with the existing recommendation approaches, our proposed Bi-CASER framework is more practical.
+4.5.2 Dynamic Maintenance Time Cost. We conduct the model update of Bi-CASER fraemwork in two ways: (1) fully retraining the model on top of the previously trained model; or (2) incrementally update the model given the new data and the previously trained model. Here, the model retraining is an optimised retraining process, therefore we call this strategy Opti - Retrained. In this test, we update 100% of the new data as split in Section 4.4.3. The time costs of Bi-CASER update using two strategies over all benchmark datasets are reported in Figure 8.
+As we can see from the test results, our proposed incremental model update achieves much higher efficiency comparing with the Opti - Retrained model update solution. This is because our incremental update strategy greatly saves the time cost for model retraining. Therefore, the model maintenance cost for our Bi-CASER framework can be well controlled when dynamic online social updates happen.
+4.6 Ablation Study
+We perform the ablation analysis to better understand the impacts of three main components of our proposed model Bi-CASER: clustering, self-attention layers and contexts. Figures 9-11 depict the experimental results on our ablation analysis. We report the results on five datasets using different
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:19
+
+Fig. 8. Time cost for model update.
+
+Fig. 9. Ablation analysis on clustering
+parameter settings with respect to the number of clusters, the number of self-attention layers (L), and contexts.
+4.6.1 Clustering. We compare the NDCG@10 results of Bi-CASER for two different settings: cluster = 0 (npmi) and cluster = 4 with contexts. The effectiveness comparison result is shown in Figure 9. As we can see, for all the datasets, our Bi-CASER performs better for the setting of cluster=4 with contexts. The finding demonstrates that clustering has an impact on the model in terms of the quality of recommendation .
+4.6.2 Self-attention Layers. We compare the NDCG@10 results of Bi-CASER obtained under three different settings on the number of self-attention layers: L = 0, L = 2 and L = 4. Figure 10 shows the comparison results of our B-CASER under different L settings. As we can see from the figure, for all datasets, our Bi-CASER performs better for L = 4. This is because stacking more attention layers is helpful in learning contexts transition patterns, especially for data with rich contexts such as pet-supplies. As a result, the more layers the Bi-CASER model has, the better it understands the preferences of social users, leading to the higher quality of sequential recommendation results. At the same time, more self-attention layers could introduce the extra time cost in Bi-CASER model training. In terms of the computational cost in model training, each layer will cost O(n2 ×d), where n is the sequence length and d is the sequence dimension [34]. Normally, n is smaller than d. In our case, we set n=200 and d=512. Thus the training cost for the Bi-CASER model with more layers can be well controlled.
+4.6.3 Contexts. We evaluate the effect of contexts on the NDCG@10 results of our Bi-CASER framework. Figure 11 shows the comparison results generated by our Bi-CASER framework with contexts and that without contexts. As we can see, for all datasets, our Bi-CASER with contexts
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:20
+
+X. Zhou et al.
+
+Fig. 10. Ablation analysis on self attention layers.
+
+Fig. 11. Ablation analysis on contexts.
+performs better than that without contexts. With contexts, the Bi-CASER model well captures the relevant items that are inherent to the current preference of a given target user, leading to high effectiveness of recommendation. This has proved the importance of our proposed context embedding strategy in our Bi-CASER framework.
+4.7 Case Study of the Sequence Dynamics of User Behaviours and Contexts
+We examine the original social user reviews and the next interested item prediction to determine the effectiveness of our Bi-CASER framework in capturing the sequence dynamics of social user behaviours and contexts. Table 9 shows the sequences of a user's original reviews on movies which s/he has watched and liked, as indicated by value 1 on the label, and the recommended item's reviews generated by our Bi-CASER framework and traditional BERT recommender system.
+From the original reviews and their labels in the table, we can see that this user likes watching funny movie as represented by words "funny, tickles, very silly in the best way, happy, and amusing". Our Bi-CASER framework recommends the next movie, which was reviewed by the other users as "a deliciously nonsensical comedy about a city coming apart at its seams". Using our BiCASER framework, we can encode the user contexts such as "excites, very silly" to predict the next interested "deliciously, nonsensical" movie of a target user. Therefore, our Bi-CASER framework can well infer more semantically related items. On the other hand, using BERT model without applying the context graph and TCG, the sequential recommender system returns for this target user the next interested item which is reviewed as "not as sharp or as fresh as the one that i want but it's still damn funny stuff." We can see that BERT model only returns the exactly related item that was explicitly present in the previous user preferences such as "funny" movie. Therefore, as visualized by Table 9, our Bi-CASER framework returns more comprehensive sequential recommendation results comparing with the traditional BERT model.
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:21
+
+Table 9. Sequence Dynamics of user Behaviours and Contexts
+
+Original review
+campanella gets the tone just right funny in the middle of sad in the middle of hopeful overall cletis tout is a winning movie that excites the imagination and tickles the funny bone mr deeds is as funny movie goes very silly and in the best way great over the top moviemaking if you are in a slap happy mood the best thing about the movie is its personable amusing cast
+Recommended item's review
+a deliciously nonsensical comedy about a city coming apart at its seams cho s latest comic set is not as sharp or as fresh as i am the one that i want but it s still damn funny stuff
+
+Label 1
+1
+1 1 1 Method Bi-CASER BERT
+
+5 CONCLUSION
+In this article, we study the problem of context-aware sequential recommendation. We first propose a novel two-layer graph model DBIG, which includes a novel CGPMIG for identifying the relevance of contexts, and a novel TCG for mining the contexts on a transaction. Then, a BERT transformer is applied to the user contexts that are enriched using the DBIG model in a novel way to capture the sequential user behaviour and context dynamics in bidirectional ways. Finally, we propose an incremental model update algorithm to handle the user preference and context changes in dynamic environment. Extensive test results have proved that our Bi-CASER outperforms existing competitors in terms of effectiveness, while the comparable efficiency is retained. Ablation study and case study have been conducted to demonstrate the contributions of different factors in BiCASER to the high quality recommendation and visualize the importance of sequence dynamics of user behavious and contexts in the recommendation. These have proved the high efficacy of our proposed Bi-CASER framework for the sequential item recommendation.
+REFERENCES
+[1] Gediminas Adomavicius, Bamshad Mobasher, Francesco Ricci, and Alexander Tuzhilin. 2011. Context-aware recommender systems. AI Magazine 32, 3 (2011), 67-80.
+[2] Khaled A. Althelaya, El-Sayed M. El-Alfy, and Salahadin Mohammed. 2018. Evaluation of bidirectional LSTM for shortand long-term stock market prediction. In Proceedings of the International Conference on Information, Communications and Signal Processing. 151-156.
+[3] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. 2019. BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of the North American Chapter of the Association for Computational Linguistics. 4171-4186.
+[4] Hui Fang, Guibing Guo, Danning Zhang, and Yiheng Shu. 2019. Deep learning-based sequential recommender systems: Concepts, algorithms, and evaluations. In Proceedings of the International Conference on Web Engineering. 574-577.
+[5] Shanshan Feng, Xutao Li, Yifeng Zeng, Gao Cong, and Yeow Meng Chee. 2015. Personalized ranking metric embedding for next new poi recommendation. In Proceedings of the International Joint Conference on Artificial Intelligence. 2069- 2075.
+[6] Yuyangzi Fu and Tian Wang. 2020. Item-based collaborative filtering with BERT. In Proceedings of the 3rd Workshop on e-Commerce and NLP , 54.
+[7] Florent Garcin, Christos Dimitrakakis, and Boi Faltings. 2013. Personalized news recommendation with context trees. In Proceedings of the 7th ACM conference on Recommender systems. 105-112.
+[8] Yuyun Gong and Qi Zhang. 2016. Hashtag recommendation using attention-based convolutional neural network. In Proceedings of the 25th International Joint Conference on Artificial Intelligence. 2782-2788.
+[9] F Maxwell Harper and Joseph A. Konstan. 2015. The movielens datasets: History and context. TIIS 5, 4 (2015), 1-19.
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+14:22
+
+X. Zhou et al.
+
+[10] Ruining He, Wang-Cheng Kang, and Julian J. McAuley. 2018. Translation-based recommendation: A scalable method for modeling sequential behavior. In Proceedings of the International Joint Conference on Artificial Intelligence. 5264- 5268.
+[11] Ruining He and Julian McAuley. 2016. Fusing similarity models with markov chains for sparse sequential recommendation. In Proceedings of the IEEE 16th International Conference on Data Mining. 191-200.
+[12] Xiangnan He, Lizi Liao, Hanwang Zhang, Liqiang Nie, Xia Hu, and Tat-Seng Chua. 2017. Neural collaborative filtering. In Proceedings of the 26th International Conference on World Wide Web. 173-182.
+[13] Balázs Hidasi, Alexandros Karatzoglou, Linas Baltrunas, and Domonkos Tikk. 2016. Session-based recommendations with recurrent neural networks. In Proceedings of the International Conference on Learning Representations.
+[14] Balázs Hidasi and Domonkos Tikk. 2016. General factorization framework for context-aware recommendations. Data Mining and Knowledge Discovery 30, 2 (2016), 342-371.
+[15] Dietmar Jannach and Malte Ludewig. 2017. When recurrent neural networks meet the neighborhood for session-based recommendation. Proceedings of the 11th ACM Conference on Recommender Systems. 306-310.
+[16] Santosh Kabbur, Xia Ning, and George Karypis. 2013. Fism: Factored item similarity models for top-n recommender systems. In Proceedings of the 19th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. 659-667.
+[17] Wang-Cheng Kang and Julian McAuley. 2018. Self-attentive sequential recommendation. In Proceedings of the International Committee for Display Metrology. 197-206.
+[18] Qiang Liu, Shu Wu, Diyi Wang, Zhaokang Li, and Liang Wang. 2016. Context-aware sequential recommendation. In Proceedings of the International Committee for Display Metrology. 1053-1058.
+[19] Zhiwei Liu, Ziwei Fan, Yu Wang, and Philip S. Yu. 2021. Augmenting sequential recommendation with pseudo-prior items via reversely pre-training transformer. In Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval.
+[20] Zhibin Lu, Pan Du, and Jian-Yun Nie. 2020. VGCN-BERT: Augmenting BERT with graph embedding for text classification. In Proceedings of the Advances in Information Retrieval . 369-382.
+[21] Rosni Lumbantoruan, Xiangmin Zhou, Yongli Ren, and Zhifeng Bao. 2018. D-CARS: A declarative context-aware recommender system. In Proceedings of the International Conference on Data Mining. 1152-1157.
+[22] Rosni Lumbantoruan, Xiangmin Zhou, Yongli Ren, and Lei Chen. 2019. I-CARS: An interactive context-aware recommender system. In Proceedings of the International Conference on Data Mining. 1240-1245.
+[23] Donald Metzler Metzler. 2004. A Markov random field model for term dependencies. In Proceedings of the 28th Annual International ACM SIGIR Conference on Research and Development in Information Retrieval. 472-479.
+[24] Fabian Pedregosa, Gaël Varoquaux, Alexandre Gramfort, Vincent Michel, Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau, Matthieu Brucher, Matthieu Perrot, and Edouard Duchesnay. 2011. Scikit-learn: Machine learning in Python. Journal of Machine Learning Research 12, 85 (2011), 2825-2830.
+[25] Jiarui Qin, Kan Ren, Yuchen Fang, Weinan Zhang, and Yong Yu. 2020. Sequential recommendation with dual side neighbor-based collaborative relation modeling. In Proceedings of the 13th International Conference on Web Search and Data Mining. 465-473.
+[26] Ruihong Qiu, Zi Huang, and Hongzhi Yin. 2021. Memory augmented multi-instance contrastive predictive coding for sequential recommendation. In Proceedings of the Industrial Conference on Data Mining, James Bailey, Pauli Miettinen, Yun Sing Koh, Dacheng Tao, and Xindong Wu (Eds.). 519-528.
+[27] Lakshmanan Rakkappan and Vaibhav Rajan. 2019. Context-aware sequential recommendations with stacked recurrent neural networks. In Proceedings of the World Wide Web Conference. 3172-3178.
+[28] Yongli Ren, Tianqing Zhu, Gang Li, and Wanlei Zhou. 2013. Top-N recommendations by learning user preference dynamics. In Proceedings of the Pacific-Asia Conference on Knowledge Discovery and Data Mining. 390-401.
+[29] Steffen Rendle, Christoph Freudenthaler, Zeno Gantner, and Lars Schmidt-Thieme. 2009. BPR: Bayesian personalized ranking from implicit feedback. In Proceedings of the 25th Conference on Uncertainty in Artificial Intelligence. 452-461.
+[30] Steffen Rendle, Christoph Freudenthaler, and Lars Schmidt-Thieme. 2010. Factorizing personalized markov chains for next-basket recommendation. In Proceedings of the 19th International Conference on World Wide Web. 811-820.
+[31] Fei Sun, Jun Liu, Jian Wu, Changhua Pei, Xiao Lin, Wenwu Ou, and Peng Jiang. 2019. BERT4Rec: Sequential recommendation with bidirectional encoder representations from transformer. In Proceedings of the 28th ACM International Conference on Information and Knowledge Management. 1441-1450.
+[32] Jiaxi Tang and Ke Wang. 2018. Personalized top-n sequential recommendation via convolutional sequence embedding. In Proceedings of the 11th ACM International Conference on Web Search and Data Mining. 565-573.
+[33] Yi Tay, Anh Tuan Luu, and Siu Cheung Hui. 2018. Multi-pointer co-attention networks for recommendation. In Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining. 2309-2318.
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+Dynamic Bi-layer Graph Learning for Context-aware Sequential Recommendation
+
+14:23
+
+[34] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. In Proceedings of the Advances in Neural Information Processing Systems. 5998-6008.
+[35] Pengfei Wang, Jiafeng Guo, Yanyan Lan, Jun Xu, Shengxian Wan, and Xueqi Cheng. 2015. Learning hierarchical representation model for nextbasket recommendation. In Proceedings of the 38th International ACM SIGIR Conference on Research and Development in Information Retrieval. 403-412.
+[36] Shoujin Wang, Liang Hu, Longbing Cao, Xiaoshui Huang, Defu Lian, and Wei Liu. 2018. Attention-based transactional context embedding for next-item recommendation. In Proceedings of the 32nd AAAI Conference on Artificial Intelligence and 13th Innovative Applications of Artificial Intelligence Conference and 8th AAAI Symposium on Educational Advances in Artificial Intelligence. 2532-2539.
+[37] Shoujin Wang, Liang Hu, Yan Wang, Longbing Cao, Quan Z. Sheng, and Mehmet A. Orgun. 2019. Sequential recommender systems: Challenges, progress and prospects. In Proceedings of the International Joint Conference on Artificial Intelligence. 6332-6338.
+[38] Sinong Wang, Belinda Li, Madian Khabsa, Han Fang, and Hao Ma. 2020. Linformer: Self-attention with linear complexity. arXiv : 2006.04768 . Retrieved from https://arxiv.org/abs/2006.04768
+[39] Xin Wang, Steven C.H. Hoi, Chenghao Liu, and Martin Ester. 2017. Interactive social recommendation. In Proceedings of the 2017 ACM on Conference on Information and Knowledge Management. 357-366.
+[40] Chao-Yuan Wu, Amr Ahmed, Alex Beutel, Alexander J. Smola, and How Jing. 2017. Recurrent recommender networks. In Proceedings of the 10th ACM International Conference on Web Search and Data Mining. 495-503.
+[41] Yao Wu, Christopher DuBois, Alice X. Zheng, and Martin Ester. 2016. Collaborative denoising auto-encoders for top-n recommender systems. In Proceedings of the 9th ACM International Conference on Web Search and Data Mining. 153- 162.
+[42] Ghim-Eng Yap, Xiao-Li Li, and S. Yu Philip. 2012. Effective next-items recommendation via personalized sequential pattern mining. In Proceedings of the 17th International Conference on Database Systems for Advanced Applications. 48-64.
+[43] Weihua Yuan, Hong Wang, Xiaomei Yu, Nan Liu, and Zhenghao Li. 2020. Attention-based context-aware sequential recommendation model. Information Sciences 510 (2020), 122-134.
+[44] Jie Zhou, Ganqu Cui, Zhengyan Zhang, Cheng Yang, Zhiyuan Liu, Lifeng Wang, Changcheng Li, and Maosong Sun. 2018. Graph neural networks: A review of methods and applications. AI Open 1 (2020), 57-81.
+[45] Kun Zhou, Hui Wang, Wayne Xin Zhao, Yutao Zhu, Sirui Wang, Fuzheng Zhang, Zhongyuan Wang, and Ji-Rong Wen. 2020. S3-Rec: Self-supervised learning for sequential recommendation with mutual information maximization. In Proceedings of the 29th ACM International Conference on Information & Knowledge Management. 1893-1902.
+[46] Xiangmin Zhou, Lei Chen, Yanchun Zhang, Longbing Cao, Guangyan Huang, and Chen Wang. 2015. Online video recommendation in sharing community. In Proceedings of the 2015 ACM SIGMOD International Conference on Management of Data. 1645-1656.
+[47] Xiangmin Zhou, Lei Chen, Yanchun Zhang, Dong Qin, Longbing Cao, Guangyan Huang, and Chen Wang. 2017. Enhancing online video recommendation using social user interactions. The VLDB Journal 26, 5 (2017), 637-656.
+[48] Xiangmin Zhou, Dong Qin, Lei Chen, and Yanchun Zhang. 2019. Real-time context-aware social media recommendation. The VLDB Journal 28, 2 (2019), 197-219.
+[49] Xiangmin Zhou, Dong Qin, Xiaolu Lu, Lei Chen, and Yanchun Zhang. 2019. Online social media recommendation over streams. In Proceedings of the IEEE International Conference on Data Engineering. 938-949.
+Received 27 April 2023; revised 22 November 2023; accepted 5 December 2023
+
+ACM Trans. Recomm. Syst., Vol. 2, No. 2, Article 14. Publication date: April 2024.
+
+

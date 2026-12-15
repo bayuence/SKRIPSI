@@ -1,0 +1,3053 @@
+Omega 115 (2023) 102784
+Contents lists available at ScienceDirect
+Omega
+journal homepage: www.elsevier.com/locate/omega
+
+Physician selection based on user-generated content considering interactive criteria and risk preferences of patientsR
+Fan Liu a, Huchang Liao a,b,, Abdullah Al-Barakati c
+a Business School, Sichuan University, Chengdu 610064, China b College of Statistics and Mathematics, Zhejiang Gongshang University, Hangzhou 310018, China c Faculty of Computing and Information Technology, King Abdulaziz University, Jeddah 21589, Saudi Arabia
+
+article info
+Article history: Received 15 July 2022 Accepted 7 October 2022 Available online 10 October 2022
+Keywords: User-generated content Online medical platform Physician selection Sentiment analysis Multi-criteria decision-making Interactive criteria
+
+a b s t r a c t
+Online medical platform is a platform for patients to post their medical experience, collect medical information, and link doctors and patients for related medical activities. As the number of patients and doctors registered on the platform increases, there is an urgent need to consider how patients can identify useful information from the vast amount of information to help them make medical choices, and how the platform can provide distinctive medical choices based on the risk preferences of patients. In this paper, we propose a decision-making model that integrates a machine-learning method and a multicriteria decision-making method to help patients to select physicians based on user-generated content considering interactive criteria and risk preferences of patients. Firstly, by data mining methods, various criteria included in user-generated content that influence patients' selection behavior are retrieved to construct a physician evaluation system. Secondly, a sentiment analysis method based on a medical review corpus is developed to mine satisfaction information from text reviews. Finally, a multi-criteria decision-making method is proposed considering patients' risk-averse preferences for medical services and the interactions among criteria. The validity of the proposed model is demonstrated by a case study of ranking psychologists from haodf.com. The comparisons with other methods and sensitivity analysis results provide suggestions to patients to choose psychologists and the website to rank psychologists.
+© 2022 Elsevier Ltd. All rights reserved.
+
+1. Introduction
+With the advent of the `Internet + medical' era and the government's support to the industry1, many online medical platforms (e.g., haodf.com, guahao.com) are emerging in China. By providing patients with medical services such as registration, online consultation, and prescription, online medical platforms have devoted to relieving the pressure on offline hospitals and reducing the waste of medical resources in China [33]. When patients need a doctor but do not know who can serve them well, patients will collection information about related doctors from family members, friends or their neighbors. Nowadays, it is flexible for patients to grasp background information of doctors from websites and learn more about the doctors through other patients' reviews. In the USA, 90% of patients use online reviews to evaluate doctors, and about 71% of patients use online medical reviews as the first step in finding a doc-
+R Area: Decision Analysis and Preference-Driven Analytics. This manuscript was processed by Associate Editor Alessio Ishizaka.
+ Corresponding author. E-mail address: liaohuchang@163.com (H. Liao).
+1 http://zk.cn-healthcare.com/doc-show-53644.html
+
+tor2. We can obtain user-generated content (UGC) including other patients' reviews and click data, number of served patients of a doctor, and doctors' background information from online medical platforms. In this study, a Chinese online medical platform named haodf.com is selected as the data source owing to its large number of users including patients and doctors in China and the flexibility of getting UGC data from this platform. An example of the UGC of a doctor from haodf.com can be found in Appendix A. Medical UGC can reflect the effectiveness of medical quality [22]. It is necessary to research how to make use of online medical reviews and tap their potential value.
+1.1. Research challenges
+When a patient chooses a doctor from online medical platforms to serve him/her, he/she will evaluate potential doctors from different perspectives, such as doctors' skills, experiences (which are explicitly posted in previous patients' text reviews), ratings, and numbers of served patients (which come from statistics data on online medical platforms). In this sense, the problem of doctor
+2 https://www.softwareadvice.com/resources/how-patients-use-online-reviews/
+
+https://doi.org/10.1016/j.omega.2022.102784 0305-0483/© 2022 Elsevier Ltd. All rights reserved.
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+ranking based on UGC can be regarded as a multi-criteria decisionmaking (MCDM) problem. Researches [16,22,31,39] showed that online medical reviews, ratings, backgrounds of doctors, and clicks data from online medical platforms have impact on patient choices. To mine the value of data, scholars [13,19,41] integrated criteria values by MCDM methods, which can help patients choose doctors. However, these studies only considered the criteria in text reviews or ratings, but neglected the impact of other factors (e.g., doctors' titles, number of served patients) on patient choices. To reduce the loss of information and make a reasonable evaluation, it is necessary to consider the criteria extracted from reviews and ratings and those criteria that cannot be extracted from reviews and ratings simultaneously in an MCDM model. Thus, the first challenge we want to solve is, how to construct a comprehensive evaluating criteria system including the criteria extracted from text reviews, ratings, and the contents generated by the online medical platform.
+The evaluation matrix regarding qualitative criteria and quantitative criteria in traditional MCDM problems is usually constructed via questionnaires, surveys, or expert opinions. By contrast, the UGC-based evaluation matrix is generated by data mining methods. The values of quantitative criteria can be obtained by crawling relevant data directly, but the values of qualitative criteria cannot be directly obtained from reviews. Scholars [25,29,39,45] employed sentiment analysis techniques to mine the satisfaction of products or services and took the satisfaction degrees as the values of qualitative criteria of products or services. The sentiment orientation and intensity of text reviews reflect people's opinions, appraisals, and sentiments related to entities. Sentiment analysis methods are mainly classified two categories: lexicon-based methods and machine-learning-based methods [8]. Since the values of qualitative criteria are included in sentences of reviews, the lexiconbased sentiment analysis methods are usually more suitable than machine-learning-based methods [8]]. Scholars [13,19,41] has employed lexicon-based sentiment analysis techniques to analyze Chinese medical reviews. In lexicon-based sentiment analysis, a specific sentiment analysis dictionary in a specialized domain, such as medical reviews that have many colloquial and specialized words, has a significant impact on the accuracy of text sentiment analysis results. However, there are some gaps existed in the literature: the volume of data is small [19] and the constructed sentiment dictionary is old [13,41]. Besides, a fine-grained classification of sentiment intensity which includes more detailed sentiment intensity than two fundamental sentiments (positive and negative), such as five levels (very negative, negative, neutral, positive, and very positive), can distinguish opinions from reviewers and capture people's satisfaction accurately [46]. To analyze medical reviews effectively, a lexicon-based sentiment analysis method with a specific sentiment analysis dictionary towards medical reviews needs to be developed. Thus, the second issue we want to discuss is how to develop a lexicon-based sentiment analysis method considering finegrained sentiment intensities to Chinese medical text reviews.
+For the MCDM problem of doctor ranking based on UGC, criteria weights [43], the interaction among criteria [23], and patients' risk attitudes [18] may have impact on ranking results. Since the number of topics in online medical reviews is dependent on the subjective experience of online users, different topics may be not completely uncorrelated and there may be interactions between different topics such as a doctor's bedside attitude and medical skills in the treatment of mental illness. When a doctor's attitude is kind, patients will have confidence in the doctor's professional skills and thus obtain good therapeutic results. Besides, as a service-type product, medical services have the characteristics of high value, high experience risk, and strong professionalism. Scholars classified medical services as the credence good [16]. When the disease cannot be cured, it will not only bring the loss of time and
+
+money to patients, but also bring negative effects on their bodies and life. Thus, patients may take intense risk-aversion attitudes when selecting medical services. Based on online medical reviews, scholars [13,19,41] have employed MCDM methods to rank doctors. However, they did not consider the risk-aversion attitudes of patients; besides, Hu et al. [13] and Li et al. [19] neglected the interactions among criteria. To evaluate doctors reasonably, it is necessary to consider risk attitudes of patients and the interactions among criteria. How to construct an MCDM model that considers reasonable weights of criteria, interactions among criteria, and intense risk-aversion attitudes of patients is the third challenge we want to address in this study.
+1.2. Motivation and contributions
+To solve the first challenge, we firstly determine qualitative criteria and corresponding keywords from text reviews. A text mining method named seeded Latent Dirichlet Allocation (LDA) [14] is applied to deal with unstructured and large-scale text reviews. The seeded LDA can cluster topics of texts flexibly and stably compared with the original LDA owing to the input of seeded words [14]. We consider both experts' opinions and the preprocessing results of medical reviews to determine seeded words as the input of the seeded LDA. Based on the topics extracted by the seeded LDA, we can determine qualitative criteria. Afterwards, we incorporate qualitative criteria, ratings, received gifts, doctor titles, and experience into a decision-making model to ensure the accuracy and comprehensiveness of ranking results.
+A corpus-based sentiment analysis technique is developed to solve the second challenge. Based on HowNet, NTUSD, and Chinese Sentiment Corpora sentiment corpus3, we construct a medical sentiment intensity corpus integrating the three fundamental corpora with medical reviews through the semantic orientation pointwise mutual information (SO-PMI) algorithm [47]. Furthermore, three corpora of degree words based on HowNet are constructed to distinguish fine-grained sentiment intensities in texts. Through the constructed corpora and natural language processing techniques (e.g., POS Tag, dependency syntactic parsing, and semantic dependency parsing), we develop a corpus-based sentiment analysis method to analyze the sentiment of reviews and construct a partial decision matrix.
+To solve the last challenge, we develop a hybrid MCDM method to rank doctors based on UGC. Firstly, the entropy-based method that considers qualitative and quantitative criteria in an MCDM model is employed to derive initial criteria weights. Then, a whitening method [26] based on principle component analysis (PCA) is employed to derive final criteria weights considering the interactions among criteria. The exponential prospect theory [28] which can depict the intense risk-aversion attitudes of patients towards medical services is utilized to construct a comprehensive expected value function of alternatives.
+In summary, this study dedicates to proposing a decisionmaking model that integrates a machine-learning method and a multi-criteria decision-making method to help patients to select physicians based on user-generated content considering interactive criteria and risk preferences of patients. The innovative work of this study is summarized as follows:
+1) We utilize data mining methods to extract evaluation criteria from UGC and apply these criteria to construct a comprehensive evaluation criteria system of doctor ranking based on UGC.
+3 HowNet: A sentiment dictionary is organized by HowNet. NTUSD: A sentiment dictionary is organized by National Taiwan University. Chinese Sentiment Corpora sentiment corpus: A sentiment dictionary is organized by Chinese Academy of Sciences. The three dictionaries can download from https://github.com/ShimonGuo/chinese_sentiment_dictionary
+
+2
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Table 1 Types of UGC in existing studies.
+Types of UGC Reviews and ratings
+Reviews
+
+Data source(s)
+Consumers' Check-book, RateMDs.com, 2007 Quinquennial Economic Census, state medical boards Twitter
+
+Reviews and ratings Reviews and ratings
+Reviews and ratings
+
+Haodf.com Haodf.com
+Vitals.com
+
+Expertise knowledge, online reviews, profile descriptions, and service quality Ratings and backgrounds of doctors Reviews and ratings
+Reviews
+
+Haodf.com, Seek Medical Advice
+RateMDs.com, Florida Hospital Inpatient Discharge Data Vitals.com, offline hospital database Haodf.com
+
+Ratings, clickstream logs, doctor profile data, recommendation logs, appointment logs, and clinic location data
+
+An India leading online doctor appointment platform
+
+Research method(s)
+Empirical tests
+Sentiment analysis, Technique for Order Preference by Similarity to Ideal Solution (TOPSIS) Intuitionistic normal cloud model VIsekriterijumsko KOmpromisno Rangiranjie (VIKOR) Tobit regression model and topic model
+A four-dimensional IT framework based on signaling theory
+A linear probability model and statistical methods Econometrics model
+Multiplicative multi-objective optimization by ratio analysis Econometrics
+
+Application
+Determining the relationship between online ratings and the underlying consumer-perceived quality Ranking hospitals
+
+Reference [9]
+[1]
+
+Recommending doctors
+
+[41]
+
+Ranking doctors
+
+[13]
+
+Determining the relationships
+
+[16]
+
+between waiting time and other
+
+factors
+
+Identifying high-quality physicians [42]
+
+of hypertension
+
+Evaluating cardiac surgeons
+
+[22]
+
+Chronic disease care
+
+[29]
+
+Evaluating doctors' service quality [19]
+
+Doctor appointments
+
+[31]
+
+2) We develop a lexicon-based sentiment analysis technique to analyze medical reviews with five-granularity sentiment intensity and translate them to probability linguistic term sets (PLTSs) to capture the fuzziness of natural language.
+3) We propose an MCDM method considering patients' risk attitudes and interactions among criteria based on UGC. The exponential prospect theory depicts the intense risk-aversion attitude in the medical domain. A hybrid weighting method consists of the entropy-based method and whitening method to derive reasonable weights of criteria and reduce the redundancies among criteria. To verify the validity of the proposed decision-making method, a case of ranking psychologists from haodf.com is presented.
+The rest of this paper is organized as follows. Basic concepts and related studies are reviewed in Section 2. Section 3 presents the methodologies of this study. The application of ranking psychologists is shown in Section 4. The last section draws conclusions and future directions.
+2. Literature review and preliminaries
+In this section, basic concepts and related studies concerning criteria extraction from text reviews, sentiment analysis of medical
+
+text reviews, concepts of PLTSs, and methods to determine criteria weights based on UGC.
+2.1. Criteria extraction from medical UGC
+Existing studies on medical UGC mainly focused on the impact of text reviews and star ratings on patient decision-making results through MCDM methods (see Table 1 for details). Scholars further found that clicks, browsing time [31], and other UGC listed in Table 1 [9] can also influence patient decision-making results. To help patients make reasonable decisions, in the MCDM model proposed in this study, we consider not only the criteria extracted from text reviews and ratings, but also other types of UGC.
+Criteria extraction (or feature extraction) from text reviews plays an important role in revealing the value of UGC and uncovering patients' preferences [8]. Methods to extract product features are mainly divided into two categories: statistics-based methods and rule-based methods. Compared with rule-based methods, statistic-based methods are more popular owing to their ease of use [8]. As one of the statistic-based methods, the LDA, has been widely applied in data mining, graph processing, and biological information processing [4]. Jagarlamudi et al. [14] developed an extended LDA to enhance both topic-word distributions and document-topic distributions by providing sets of seed words. Compared with the original LDA, the seeded LDA can generate the
+
+Table 2 Methods of sentiment analysis on medical UGC.
+Method(s)
+Rule-based lexicon approach Binary Long Short-Term Memory (Bi-LSTM) Rule-based lexicon approach Rule-based lexicon approach Rule-based lexicon approach Classic bag-of-words sentiment analysis Hidden Markov Model, Naive Bayes analyzer and Valence Aware Dictionary for sentiment Reasoning (VADER)
+3
+
+Type of sentiment analysis method
+
+Sentiment dictionary Deep learning Corpus-based Corpus-based Sentiment dictionary A dictionary based on Corpus-based
+
+Nielsen
+
+Sentiment levels
+5 2 5 5 7 4 9
+
+Reference
+[1] [42] [13] [41] [19] [29] [39]
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Fig. 1. The procedure of feature extraction7.
+
+distribution of words more quickly and steadily. Thus, the seeded LDA is employed in this study to extract qualitative criteria from medical text reviews. The pseudocode and details of seeded LDA can refer to Jagarlamudi et al. [14].
+We can obtain qualitative criteria to evaluate doctors through feature extraction. Combining qualitative criteria with quantitative criteria crawled by Python, all evaluation criteria are determined. Taking the UGC in haodf.com as an example, the procedure to extract qualitative and quantitative features is summarized in Fig. 1.
+2.2. Methods for sentiment analysis based on medical UGC
+Sentiment analysis aims to mine and analyze sentiment orientations and intensities in texts. From sentiment analysis results, we can know the quality of medical services and how satisfied patients are with their doctors in various aspects. As shown in Table 2, lexicon-based sentiment analysis techniques, including dictionary-based and corpus-based sentiment analysis techniques, were employed in most studies of sentiment analysis on medical online reviews. With the increasing number of reviews, machine learning and deep learning techniques have also been applied to analyze sentiment polarity and intensity of medical reviews. However, it is time-consuming to label data manually when applying deep-learning-based sentiment analysis methods.
+Medical reviews usually contain numerous professional and colloquial words. Due to the lack of a full medical review corpus and the low accuracy of calling generic interface of sentiment analysis tools (e.g., the SnowNLP) for professional domains, it is necessary to construct a specific corpus that includes professional sentiment words and fundamental sentiment analysis corpora for medical reviews. Several reasons prevent us to use the methods in Table 2 directly, such as the difference among Chinese and English, the old or small sentiment dictionary. Thus, in this study, based on three fundamental dictionaries, i.e., HowNet, NTUSD, and Chinese Sentiment Corpora sentiment corpus, we expand the dictionaries with medical reviews by the SO-PMI method and utilize the method based on natural language processing and grammar rules to analyze medical reviews.
+
+2.3. Probabilistic linguistic term set
+To reduce information loss in transferring qualitative evaluations to quantitative values, we use PLTSs to represent sentiment analysis results with fine-grained sentiment intensities. A PTLS was defined as [24]:
+
+hs(p) = {sl (pl )|sl  S, pl  0, l = 1, 2, · · · , L,
+
+L
+pl  1}
+l=1
+(1)
+
+where pl  0 is the probability of the linguistic term s, and L
+is the number of linguistic terms in hs(p). When l=1 L pl = 1, it
+represents the complete preference information. If l=1 L pl < 1,
+
+it represents the loss of partial preference information and
+
+can
+
+be
+
+normalized
+
+as
+
+h^ s(p) = {sl (p^l )|
+
+L l
+
+p^l
+
+=
+
+1 } ,
+
+where
+
+p^l = pl /
+
+L l
+
+p^l ,l=
+
+1, 2, · · ·
+
+, L.
+
+In
+
+this
+
+paper,
+
+we
+
+suppose
+
+that
+
+the
+
+sentiment intensities of reviews are divided into five levels. For
+
+example, if 30% of all patients rank a doctor's service satisfaction
+
+as satisfactory, and 70% of all patients rank the doctor's service
+
+satisfaction as very satisfactory, a PLTS of service satisfaction
+
+can be represented as {verynegative(s-2(0)), negative(s-1(0)),
+
+netural(s0(0)), positive(s1(0.3)), verypositive(s2(0.7))}, which is
+
+simplified as {s1(0.3), s2(0.7)}.
+
+Let
+
+h^ 1
+s
+
+(
+
+p)
+
+=
+
+{sl
+
+(
+
+p^l
+
+) | l
+
+= 1, 2, · · ·
+
+, L1}
+
+and
+
+h^ 2
+s
+
+(
+
+p)
+
+=
+
+{sl
+
+(
+
+p^l
+
+) | l
+
+=
+
+1, 2, · · · , L2} be two normalized PLTSs. Wu et al. [37] introduced
+
+a
+
+method
+
+to
+
+adjust
+
+the
+
+two
+
+PLTSs
+
+to
+
+h^ 1s (p)
+
+=
+
+1(l) (l)
+{s (p^ )|l
+
+=
+
+1, 2, · · ·
+
+, L
+
+}andh^ 2s (p)
+
+2(l) (l)
+= {s (p^ )|l
+
+= 1, 2, · · ·
+
+, L
+
+} with
+
+the
+
+same
+
+set of probabilities of linguistic terms. For example, h^ 1s (p) =
+
+{s-1(0.3), s0(0.3), s1(0.4)}and
+
+h^ 2
+s
+
+(
+
+p)
+
+=
+
+{ s -1
+
+(0.5),
+
+s 0
+
+(0.5)}are
+
+adjusted to h^ 1s (p) = {s-1(0.3), s0(0.2), s0(0.1), s1(0.4)} and
+
+h^ 2s (p) = {s-1(0.3), s-1(0.2), s0(0.1), s0(0.4)}, respectively. The
+
+final probability sets of h^ 1s (p) and h^ 2s (p) are the same asp = {0.3, 0.2, 0.1, 0.4}. This method reduces the computational
+
+dimension, and the information loss reduces to the minimum
+
+since the linguistic terms and the sum of probabilities of linguistic
+
+terms are not changed after adjusting. The detailed adjusted
+
+process can refer to Wu et al. [37].
+
+Table 3 Methods to determine criteria weights based on UGC.
+Method
+Directly given Neural network Optimization model TF-IDF Stochastic multi-objective acceptability analysis Frequency of consumers' mention and the influence range of attributes IDOCRIW Frequencies of different product attribute words
+
+Application
+
+Television selection from Amazon.com Importance-performance analysis of hotels on Synthetic data experiments Ranking doctors Phone selection Improving the quality of hotel services Rank mobile phones on Amazon.com Cross-platforms cellphone marketing segment
+
+TripAdvisor.com
+
+Reference
+[37,38] [3] [6] [13] [10] [44] [12] [17]
+
+4
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+The operation of PLTSs were defined as [35]:
+
+w1h1s (p)
+
+w2h2s (p) = w1hs1(p)
+
+w2 hs 2 ( p)
+
+=
+
+{ (
+
+f -1(w1
+
+1 1(k)
+f (s )
+
++
+
+w 2
+
+f
+
+2
+
+(
+
+s
+
+2( 
+
+k
+
+)
+
+)
+
+)
+
+)
+
+(
+
+p 
+
+(
+
+k
+
+)
+
+)
+
+|
+
+k
+
+=
+
+1 ,
+
+2 ,
+
+·
+
+·
+
+·
+
+,
+
+K},
+
+w 1
+
+
+
+[ 0 ,
+
+1 ] ,
+
+w 2
+
+
+
+[ 0 ,
+
+1 ]
+
+(2)
+
+Since Eq. (2) cannot be computed by linguistic terms directly, linguistic scale functions were introduced to aggregate PLTSs [35]. When
+the performance of a criterion tends to the poles, increasing (decreasing) the same utility requires more effort than when the performance
+of a criterion is at the middle value. Thus, we suppose that the semantics are unevenly distributed. The linguistic scale function f is a
+monotonically increasing function, where f : s  ; f -1 :   s,   [0, 1], and f (s ) > f (s ), ifs > s . The linguistic scale function
+in this paper is given as [35]:
+
+t -t-
+
+ +- -2
+
+f (s )= 2t -2 × 1{[-,0]}+ 2 -2 × 1{[0, ]}
+
+f -1( )=-logt (t - (2t -2))1{[-,0]}+log( (2 -2)- +2) × 1{[0, ]}if,  [-,  ] (3)
+
+where t and  are two parameters that imply different risk preferences towards "bad" and "good", and they should be greater than 1 to ensure that f is monotonically increasing. In this paper, we assume w1 = w2 = 0.5 and  = t = 2.
+The distance between two adjusted PLTSs h^ 1s (p) and h^ 2s (p) can be defined as [35]:
+
+L 1/
+
+d(h^ 1s (p), h^ 2s (p)) =
+
+p(l)| f (s1 ) - f (s2 )|
+
+l
+
+l
+
+(4)
+
+l=1
+
+where
+
+f (s1 )
+l
+
+and
+
+f (s2 )
+l
+
+are
+
+the
+
+semantic
+
+value
+
+of
+
+s 1 l
+
+and
+
+s2 , l
+
+respectively.
+
+
+
+determines
+
+the
+
+distance
+
+type
+
+between
+
+PLTSs:
+
+for
+
+Hamming
+
+distance, =1; for Euclidean distance, =2.
+
+2.4. Methods to determine criteria weights based on UGC
+
+In MCDM problems, methods to determine the weights of criteria are divided into three categories, including subjective methods such as the best worst method [27], objective methods such as the projection method [19], and hybrid methods such as the Integrated Determination of Objective Criteria Weights (IDOCRIW) [12]. Since the occurring frequency of a keyword (criterion) can reflect the importance degree of the corresponding criterion to some extent, scholars ([13,17,44]) developed weighting methods based on the frequency of keywords, such as the Term frequency-inverse document frequency (TF-IDF) method. Besides, heuristic methods as listed in Table 3 were utilized to determine criteria weights based on online reviews.
+Methods based on keyword frequencies cannot reflect the importance of qualitative criteria completely. In addition, evaluation criteria should be extracted from not only reviews but also from other kinds of UGC. Consequently, the method based on keyword frequencies is not suitable for derive criteria weights from medical UGC. We need a method which can determine qualitative and quantitative criteria weights. Furthermore, studies in Table 3 lacked considering the interactions among criteria. Techniques such as the Choquet Integral and multilinear model [26] have been developed to deal with the interaction effect among criteria. However, the numbers of parameters in the Choquet Integral and multilinear model increase exponentially with the increase of criteria. Thus, to reduce the computational complexity, the whitening method [26] is employed to deal with the interactions among criteria in this paper. The whitening method was developed based on the independent PCA in the blind source separation problem of signal processing. Based on matrix decomposition techniques and correlation coefficients, the whitening method can deal with the redundancies among criteria. Compared with the Choquet Integral and multilinear model, the whitening method has more concise steps and less parameters by adjusting criteria weights to reduce the redundancies among criteria.
+
+3. Methodology
+
+In this section, we propose a decision-making method to rank doctors based on UGC. The method consists of two stages: In the first stage, data mining (web crawler and seeded LDA) and sentiment analysis techniques are employed to determine evaluation criteria and extract criteria values from UGC. In the second stage, an MCDM method that includes weight determination based on the whitening method [26] to reduce the redundancies among criteria, and doctors ranking by the comprehensive expected value function based on the exponential prospect theory [28] is proposed. The overall framework of the proposed decision-making method is shown as Fig. 2.
+To facilitate presentation, we let A = {ai|i = 1, 2, · · · , m} be a set of alternative doctors, C = {c j| j = 1, 2, · · · , g, g + 1, · · · , n} be a set of criteria in which {c j| j = 1, 2, · · · , g} is a subset of qualitative criteria and {c j| j = g + 1, g + 2, · · · , n} is a subset of quantitative criteria. Let w = (w1, w2, · · · , wn)T be the weight vector of n criteria.
+3.1. Sentiment analysis based on medical sentiment corpus
+
+Based on constructed sentiment corpora, this section develops a corpus-based sentiment analysis method to extract sentiment orientations and intensities of qualitative criteria from online medical reviews. The method includes the following steps:
+Step 1. Construct the medical sentiment analysis corpus based on medical reviews and fundamental sentiment analysis corpus (e.g., HowNet, NTUSD, Chinese sentiment analysis corpus). Based on the frequencies of words of reviews, we construct the seeded words of two types of sentiment polarities as the initial sets of sentiment words. Then, the SO-PMI algorithm [[47]] is employed to expand the fundamental sentiment analysis corpus and make it adapt to sentiment analysis of medical text reviews. After applying the SO-PMI algorithm, we delete unrelated words in the corresponding positive and negative sets manually. Based on the adverb degree corpus of HowNet, we reclassify these words into three emotional intensities: most, more, and slightly.
+Step 2. Calculate the sentiment score of each opinion word. Find opinion words, adverbs and adjectives of degree, negation words in sentences, and impressive labels of reviews by the POS tagger, dependency syntactic parsing, and semantic dependency parsing. These three functions are provided by the LTP toolkit, and we utilize these three functions to construct the sentiment analysis rules based on
+
+5
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Fig. 2. Framework of the proposed decision-making method.
+
+Chinese syntax (here we mainly consider "adjectives" and "noun and adjectives/adverbs". If there are special cases in reviews, they will be analyzed separately according to the specific corpus). In this step, we firstly find an opinion word and judge the sentiment polarity of this word. Then, based on syntax rules, we analysis the sentiment intensity of opinion words by the POS tagger and dependency syntactic parsing. Finally, we detect whether the sentence contains negation relation by the semantic dependency parsing. Based on the constructed sentiment analysis rules, we can compute the sentiment intensities of all opinion words and judge the sentiment orientation by the constructed corpus. The sentiment score of an opinion word OW can be calculated as
+
+Sentimentscore(OW )= opinion_word    (1 - Neg)
+
+(5)
+
+where opinion_words refers to the basic sentiment intensity of the opinion word OW , and its value is 1 or -1 corresponding to pos-
+itive or negative word.  is a magnification factor of sentiment intensity. The magnification of different adverbs of degree is set as {Most(2),More(1.5), Originally(1), Slightly(0.5)}. Neg depicts whether the sentence is negative: if Neg = 1, the sentence is negative; if
+Neg = 0, the sentence is not negative. If an opinion word does not belong to two sentiment corpora, the sentiment score of the opin-
+ion word is assumed to be 0. Through Eq. (5), we can observe that the sentiment score of each opinion word varies from -2 to 2.
+Step 3. Decompose the sentiment score of each opinion word into fine-grained sentiment intensities and represent the sentiment score
+as a PLTS. In this study, we assume that the sentiment intensity of a criterion can be represented in five levels as {s-2 : verynegative,s-1 : negative,s0 : neutral,s1 : positive,s2 : verypositive}. We first divide the value range of sentiment scores, [-2, 2] into four intervals: [-2, -1),
+[-1, 0), [0, 1), [1, 2]. Based on the interval of sentiment score belonging to, a sentiment score can be decomposed into two parts by
+
+p(L(ss))= U(ss) - ss; p(U(ss))= ss - L(ss)
+
+(6)
+
+where L(ss) and U(ss)are respectively the lower bound and upper bound of the interval the sentiment score belonging to. For example, if the sentiment score is 1.25, the sentiment score belongs to interval [1, 2]. Then L(ss) = 1 and U(ss) = 2, p(L(ss))and p(U(ss)) are 0.75
+and 0.25, respectively. All sentiment scores of opinion words under each qualitative criterion can be decomposed into 5 levels. Based on the ratio distributions of 5 levels, we can calculate the probability distributions of sentiment scores for each criterion to a PLTS as
+
+p(s )= totalscoresoflevelunderacriterion ;  = 1, 2, 3, 4, 5 (7)
+totalscoresofalllevelsunderacriterion
+where p(s ) is the probability of the linguistic terms. Based on the probability of five levels, the PLTS of a criterion can be obtained as{s (p(s ))},  = 1, 2, 3, 4, 5. Besides, the overall rating (average sentiment scores) of a review is computed by the total sentiment scores
+of this review dividing the number of opinion words.
+
+6
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Fig. 3. Procedure of the proposed sentiment analysis method.
+
+Based on the above analysis, we can transform the sentiment scores of each criterion and overall rating to PLTSs and integrate all PLTSs of doctors to construct the partial decision-making matrix. The flowchart of the proposed sentiment analysis method is demonstrated in Fig. 3. To show the sentiment analysis process clearly, an example of sentiment analysis for a review is shown in Appendix B.
+3.2. A multi-criteria decision-making method to rank doctors
+
+3.2.1. Managing risk preferences of patients The prospect theory [32] effectively represents actual decision-making behaviors of individuals under risk and uncertainty. To depict
+the intense risk-aversion attitude of patients towards medical services, we employ the exponential prospect theory [28] to manage risk preferences of patients.
+According to the exponential prospect theory [28], the prospect value is defined as Eq. (8):
+
+v(x) = - + e(ai-ar ) 1 - e , a (8) -(ai-ar ), ai  ar i < ar
+
+where ar is a reference point (alternative).  and  are the parameters representing the risk preference of a decision-maker towards loss
+and gain, respectively. Since reference points are needed when calculating the prospect value of an object, we select the best value of each criterion as the positive ideal solution (PIS, p+), and the worst value of each criterion as the negative ideal solution (NIS, p-)4. Let the
+
+PLTS pi j be the value of alternative ai under criterion c j . Based on the exponential prospect theory, we can calculate the prospect gained
+value v+i j , the prospect lost value v-i j , and the comprehensive prospect value vi j of alternative ai under criterion c j through two reference
+points:
+
+v+ = 1 - e-(d(pij,p- ))
+
+ij
+
+(d(p+,pij ))  vi j =  v+i j + (1 -  )v-i j
+
+(9)
+
+v-i j = - + e
+
+where  is a risk preference parameter reflecting the risk attitude of patients to loss and benefits, d is the distance between PLTSs which
+can be computed by Eq. (4).
+
+3.2.2. A hybrid method to determine criteria weights In this subsection, a hybrid method is developed to derive criteria weights, which consists of two stages: 1) obtaining initial weights
+by the entropy-based method to distinguish all evaluating criteria, 2) addressing the interactions among criteria by adjusting the initial weights through the whitening method [26].
+To implement the whitening method, we should first determine the decision matrix which derives from sentiment analysis and data mining methods, and initial criteria weights which derives from the entropy-based method. Q is a mixing signal matrix in the blind source separation problem, which is equivalent to the decision matrix in MCDM problems. Based on Q, we can estimate the whitening matrix P by applying the whitening method. P can be obtained by the principal component analysis (PCA) [34] as
+
+P = E -1/2ET
+
+(10)
+
+where E is the eigenvectors matrix of the covariance matrix of Q5, and is a diagonal matrix of eigenvalues. The detailed mathematic reduction process can be referred in Pelegrina et al. [26]. Afterward, we can adjust criteria weights by Eq. (11):
+
+w = (wT P)T
+
+(11)
+
+4 It is noted that different types of criteria have different positive and negative ideal solutions. For a criterion of benefit type, the maximum value is the positive ideal solution, while the minimum value is the negative ideal solution. For a criterion of cost type, the maximum value is the negative ideal solution, while the minimum value is the positive ideal solution.
+5 .Q.is assumed zero mean. Otherwise, it needs to centralize it by subtracting its mean. Q = Q - mean(Q ), where mean(Q )is the average value of Q.
+
+7
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+The adjusted weights vector w carries the information used to mitigate the bias introduced by correlations in the input data. An example to determine criteria weights can be found in Appendix C.
+
+3.2.3. Rank elicitation
+
+Before aggregating, we need to normalize the decision matrix since we can only aggregate the values of an alternative over its cri-
+
+teria when all criteria are dimensionless [20]. There are two simple normalization methods are employed. The first one is vector-based
+
+normalization method as Eq. (12) and the second one is linear normalization method as Eq. (13).
+
+vi j =
+
+vi j , j =1, 2, · · · n i=1 m (vi j )2
+
+(12)
+
+vi j = vi j - min(vi j ) max(v , j =1, 2, · · · n (13) i j ) - min(vi j )
+
+where vi j is the result after normalization and vi j is the jth element under the ith criterion. max(vi j ) and min(vi j )are the best element and
+worst element of all alternatives under criteria c j , respectively. The selecting rules are same as the positive ideal point and the negative ideal point. Before aggregating the normalized values under different criteria to derive the comprehensive performance of an alternative,
+we need to adjust the decision matrix by [20]
+
+vi j = vi j/ max vi j
+
+(14)
+
+i
+
+After normalize the decision matrix, we aggregate the normalized decision matrix according to two compensatory rules. In this paper, we assume that patients may have two conditions when they choose patients: 1) patients consider both the comprehensive performance and choice risks; 2) patients are willing to avoid risks and they tend to choose the alternative which is not worse than other alternatives under some criteria. Under the first condition, the incomplete compensatory rule given as Eq. (15) [20] can be employed to reflect the small values cannot be compensated by the large values completely under some criteria. The vector-based normalization method is employed to avoid the normalization values being zero. In the other one, the un-compensatory rule given as Eq. (16) [20] can be employed to avoid to choose the alternative which has poor performance under some criteria. The linear normalization method is employed before aggregating
+by this rule. Based on the two compensatory rules, we can obtain the aggregated result u(ai) of subordinate utility of alternative ai and corresponding ranksry(ai), i =1, 2, ..., m; y =1, 2.
+
+u1(ai ) = (vi j )wj
+
+(15)
+
+j
+
+u2(ai ) = max w j (1 - vi j )
+
+(16)
+
+j
+
+Based on the weights of compensatory rules, we normalize two integrating results to preserve the original distribution of the subordinate utility values by
+uyN (ai ) = uy(ai ) , y = 1, 2 (17) i=1 m (uy(ai ))2
+
+Finally, we can integrate the subordinate ranks and utilities to obtain the final aggregating results (F Si) of alternatives by
+
+F Si = w1  w2 
+
+2
+
+N
+
+N
+
+m-r1 (ai )+1 2
+
+ u1 (ai)/ max u1 (ai) + (1 -  ) m
+
+-
+
+i
+
+2
+
+N
+
+N
+
+r2 (ai ) 2
+
+ u2 (ai)/ max u2 (ai) + (1 -  ) m
+
+i
+
+(18)
+
+where  reflects the relative importance of the subordinate utility values and the subordinate ranks. w1 and w2 are the weights of the
+incomplete compensatory rule and the un-complete compensatory rule, respectively. Based on F Si, we can rank alternatives in a descending order.
+
+3.3. Procedure of the proposed decision-making method based on medical UGC
+To rank doctors based on medical UGC, we propose an MCDM method considering intense risk-aversion preferences of patients and the interactions among criteria. Steps of the decision-making method are as follows:
+Step 1. Select evaluation criteria and establish the decision matrix. We determine all evaluation criteria based on the related literature and the topics extracted from the seeded LDA. Then, the opinion words from text reviews extracted by the seeded LDA and manually added words are utilized in sentiment analysis. Based on the sentiment analysis technique, sentiment scores of alternatives on qualitative criteria extracted from text reviews are transformed into PLTSs to construct the partial decision matrix. Combining the partial decision matrix with the values of other qualitative and quantitative criteria extracted from other UGC, we can construct the complete decision matrix D.
+Step 2. Construct the comprehensive expected decision matrix by Eq. (9). Step 3. Based on the comprehensive expected decision, we employ the entropy-based method to obtain the initial criteria weights. Then, compute final criteria weights by whitening method through Eqs. (10) and (11).
+
+8
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Table 4 The sets of seeded words.
+
+Set
+
+Words
+
+1
+
+(medical skill)
+
+2
+
+(patience)
+
+3
+
+(recover)
+
+4
+
+(order)
+
+Fig. 4. An example of the recommendation interface on haodf.com.
+
+(detailed) (attitude) (healing) (hospital)
+
+(superb) (careful) (recovery) (registration)
+
+(superior) (passion) (rehabilitation) (queue)
+
+(professional) (kind) (effective) (wait)
+
+(outpatients)
+
+Step 4. Normalize the comprehensive expected decision matrix through Eqs. (12) and (13) respectively. Adjust the comprehensive expected decision matrix by Eq. (14),. Afterwards, aggregate the normalized decision matrix through Eqs. (15) and (16).
+Step 5. Normalize two integrating results by Eq. (17). Then, we can integrate the subordinate ranks and utilities to obtain the final aggregating results of alternatives by Eq. (18) based on the weights of two compensatory rules. We can rank all alternatives according to the final aggregating results.
+4. The application in ranking psychologists
+In this section, an application about ranking psychologists based on the UGC collected from haodf.com is employed to verify the validity of the proposed decision-making method. The comparisons with other methods and sensitivity analyses are executed to validate the reasonability of the proposed method.
+4.1. Data collection and preprocessing
+Mental illness is a disorder in which the brain is dysfunctional under the influence of various biological, psychological and social environmental factors, resulting in different degrees of impairment in mental activities such as cognition, emotion, volition and behavior as clinical manifestations [30]. Since its complex pathogenic causes, it is quite difficult to diagnose and treat mental illness [5]. The current treatment for mental illness is mainly through drug therapy, supplemented by psychological therapy. In recent years, China has gradually paid attention to the harm caused by mental illness, but there is still a lot of room for improvement in the treatment of such diseases [15] .
+As the first online medical platform established in China, haodf.com has attracted a total of 4324 psychologists to register until May 7, 2022. However, the ranking of doctors provided by haodf.com cannot satisfy personalized preferences of patients. Based on the recommendation interface on haodf.com as shown in Fig. 4, the location, hospital departments, and level of doctors can be selected by patients. To understand the abilities of doctors in all aspects to help patients choose a suitable psychologist and help haodf.com improve the competitiveness in the complex market, we identify the factors that affect patient satisfaction by mining medical UGC, and use an MCDM method to rank psychologists based on these factors.
+We use Python to code the procedure of crawling the medical UGC of 15 doctors (m = 15) posted on haodf.com. We obtain 5299 reviews published during May 6, 2020 and May 7, 2022. There is no invalid message to remove. From Fig. A.2, a review consists of the text content and satisfaction ratings. The text content is made up by text reviews and impression labels. We segment sentences into words by the LTP and remove stopping words and unnecessary Chinese punctuation to reserve the informative words for analyses.
+After preprocessing the scraped data, we determine the number of topics as five, considering the existing literature [13,16,19,39] and expert suggestions. Four sets of corresponding seeded words are shown in Table 4. We then use the seeded LDA to cluster the topics of UGC. The first 20 topic words of each cluster are shown in Table 5. According to the results in Table 5, the words "respect, smile, understand, reassure, care, and emotion" construct the topic of service attitude in the first topic. Besides, the words of "registration, order, outpatients, check, smooth, and hospitalization" in the first topic and the words of "time, wait, appointment, confusion" in the fourth topic are both depict the order of hospital and patient behaviors. Then, in the second topic, the words of "diagnose, medical skill, professional, treatment, and superb" represent the medical skills of doctors. From the third topic in Table 5, we can observe that the words of "treatment, recover, healing, effect, and take medicine" represent the therapeutic effect of illness. The theme of the third topic is similar to the fifth topic in Table 5 and thus we take the two topics as the evaluation criteria of therapeutic effect. In conclusion, the keywords of
+9
+
+10
+
+Table 5 The clustering results of five topics.
+
+Topic Words
+
+1
+
+(patient)
+
+(respect)
+
+(emotion)
+
+(pain)
+
+2
+
+(doctor)
+
+(patience)
+
+(doctor)
+
+(professional)
+
+3
+
+(doctor)
+
+(thanks)
+
+(sleep)
+
+(feeling)
+
+4
+
+(time)
+
+(check)
+
+(Smooth)
+
+(order)
+
+5
+
+(doctor)
+
+(thanks)
+
+(memory)
+
+(emotion)
+
+(detailed)
+(Consultation in progress)
+(attitude)
+(detailed)
+(treatment) (work)
+(registration)
+(detailed)
+(recover) (sleep)
+
+(diagnose) (registration)
+(patient) (careful) (recover) (illness) (wait) (explain) (work) (hope)
+
+(understand) (order)
+(patient)
+(illness)
+(director) (effect)
+(see a doctor)
+(patient)
+(healing) (much better)
+
+(anxiety) (outpatients)
+(director) (oversight) (hope) (kid) (diagnose) (confusion) (treatment) (feeling)
+
+(smile) (check)
+
+(explain) (smooth)
+
+(diagnose)
+(service)
+(life) (thanks)
+(outpatients)
+(appointment) (life) (stable)
+
+(medical skill)
+(treatment)
+(healing) (insomnia)
+(hospital)
+(difficulty)
+(attention) (situation)
+
+(reassure)
+
+(care)
+
+(difficult to
+
+(hospitalization) register)
+
+(thanks)
+
+(detailed)
+
+(special)
+
+(superb)
+
+(emotion)
+(attention) (Internet)
+
+(take medicine) (work)
+(consultation)
+
+(hospitalization) (work) (kid)
+
+(do not)
+(take medicine) (improvements)
+
+Omega 115 (2023) 102784
+
+F. Liu, H. Liao and A. Al-Barakati
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Table 6 Evaluation criteria of the MCDM model (g = 6, n = 9).
+
+Number Criteria
+
+c 1
+
+Service attitude
+
+c 2
+
+Medical skills
+
+c 3
+
+Therapeutic effect
+
+c 4
+
+The order of hospitals, patient behaviors
+
+c 5
+
+Overall rating
+
+c 6
+
+Doctor's title
+
+c 7
+
+Recommendation degree
+
+c 8
+
+Experience
+
+c 9
+
+Personal achievements
+
+Purpose
+Doctor's service attitude The level of expertise of a doctor The therapeutic effect of psychology The order of queuing and management The overall rating of a doctor Doctor's technical and academic titles The recommendation degree is given by the website The number of treated patients The number of thanks notes and gifts
+
+Type
+Benefit(qualitative) Benefit(qualitative) Benefit(qualitative) Benefit(qualitative) Benefit(qualitative) Benefit(qualitative) Benefit(quantitative) Benefit(quantitative) Benefit(quantitative)
+
+Reference(s)
+[13,16,41,42]; [19,29,39] [9,13,16,22,29,39,42] [13,16,19,39,41] [29,39] [9,16,22]; [29,31,39] [22,42] - [9,16,22] [31]
+
+Table 7 The scores and corresponding PLTSs of doctor's titles.
+Title
+Chief physician and professor Chief physician Associate Chief physician and associate professor Associate Chief physician Attending physician and lecturer
+
+Score and corresponding PLTS
+2, {s2(1)} 1.5, ({s1(0.5), s2(0.5)}) 1.25, {s1(0.75), s2(0.25)}) 1, {s1(1)} 0.75, {s0(0.25), s1(0.75)}
+
+Table 8 The values of last three quantitative criteria.
+
+Alternative doctors
+
+Recommending degree
+
+a 1
+
+4.2
+
+a 2
+
+4.1
+
+a 3
+
+4.2
+
+a 4
+
+4.4
+
+a 5
+
+4.4
+
+a 6
+
+4.6
+
+a 7
+
+4.4
+
+a 8
+
+4.9
+
+a 9
+
+4.5
+
+a 10
+
+4.2
+
+a 11
+
+4.2
+
+a 12
+
+4.8
+
+a 13
+
+4.6
+
+a 14
+
+4.6
+
+a 15
+
+4.4
+
+Total patients
+4987 4608 3595 5806 1307 7220 6934 17808 3850 5590 23071 3127 15426 9870 23353
+
+Thanks notes
+140 170 260 319 90 135 237 366 87 339 397 132 410 238 375
+
+Gifts
+246 191 164 649 33 514 407 2155 284 455 5776 121 1811 732 889
+
+five topics in Table 5 depict the criteria of service attitude, medical skills, therapeutic effect, the order of hospital and patient behaviors, and therapeutic effect, respectively.
+After mining the four qualitative criteria from text reviews, to evaluate the doctors comprehensively, we consider the criteria generated by patients and haodf.com, such as doctor's title, experience, personal achievements (in Fig. A.1), and recommendation degree (in Fig. 4). All evaluation criteria for this study are determined based on the criteria obtained from UGC and the references where evaluation criteria ever used are listed in Table 6.
+In Table 6, a doctor's title consists of two parts: technical title and academic title. Among them, we attach more importance to the technical title because it represents the comprehensive quality of a doctor's professional level and experience in the field. As criteria 7, we regard the number of served patients as the experience of a doctor. The scores and corresponding PLTSs of titles are shown in Table 7.
+Values of the last three quantitative criteria are listed in Table 8. All values in Table 8 will be normalized by Eq. (9). As criteria 9, the personal achievements consist of both thanks notes and gifts and their weights both are 0.5.
+
+4.2. Sentiment analysis of qualitative criteria
+We construct the sets of opinion words by the seeded LDA and adding some words manually since the occurrence frequencies of these words are low in reviews. Based on the constructed corpora, we employ the sentiment analysis method proposed in Section 3.1 to calculate the sentiment scores of medical text reviews.
+Firstly, the values of criteria c1 and c3 are extracted from text reviews and the ratings of satisfaction labels. From Fig. A.2, we can obtain the ratings of service attitude c1 and therapeutic satisfaction c3. In this process, we neglect the ratings are unknown of therapeutic satisfaction and not given. According to the transforming rules of sentiment scores to PLTSs, we can obtain the PLTSs of 15 psychologists towards satisfaction ratings of service attitude and therapeutic satisfaction. The original data is listed in Table 9.
+11
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Table 9 The original data of Therapeutic effect and Service attitude from labels.
+
+Therapeutic effect
+
+Service attitude
+
+Alternative s-2
+
+s -1
+
+s 0
+
+s 1
+
+s 2
+
+s -2
+
+s -1
+
+s 0
+
+s 1
+
+s 2
+
+a 1
+
+0
+
+1
+
+2
+
+44
+
+224
+
+0
+
+1
+
+0
+
+21
+
+264
+
+a 2
+
+0
+
+0
+
+2
+
+44
+
+203
+
+0
+
+0
+
+1
+
+21
+
+240
+
+a 3
+
+0
+
+2
+
+0
+
+64
+
+230
+
+0
+
+0
+
+2
+
+26
+
+290
+
+a 4
+
+0
+
+3
+
+4
+
+114
+
+394
+
+0
+
+1
+
+1
+
+71
+
+471
+
+a 5
+
+0
+
+1
+
+0
+
+21
+
+328
+
+0
+
+0
+
+0
+
+12
+
+376
+
+a 6
+
+0
+
+4
+
+2
+
+55
+
+188
+
+0
+
+4
+
+2
+
+30
+
+224
+
+a 7
+
+0
+
+4
+
+4
+
+95
+
+141
+
+0
+
+4
+
+1
+
+75
+
+177
+
+a 8
+
+0
+
+4
+
+3
+
+70
+
+328
+
+0
+
+5
+
+4
+
+41
+
+371
+
+a 9
+
+0
+
+0
+
+2
+
+60
+
+193
+
+0
+
+0
+
+0
+
+38
+
+255
+
+a 10
+
+0
+
+0
+
+0
+
+49
+
+192
+
+0
+
+0
+
+0
+
+20
+
+229
+
+a 11
+
+0
+
+4
+
+2
+
+78
+
+179
+
+0
+
+3
+
+2
+
+53
+
+222
+
+a 12
+
+0
+
+0
+
+0
+
+59
+
+229
+
+0
+
+0
+
+0
+
+33
+
+264
+
+a 13
+
+0
+
+8
+
+2
+
+85
+
+175
+
+0
+
+4
+
+1
+
+56
+
+220
+
+a 14
+
+0
+
+2
+
+1
+
+46
+
+300
+
+0
+
+1
+
+0
+
+33
+
+321
+
+a 15
+
+0
+
+4
+
+2
+
+70
+
+148
+
+0
+
+4
+
+0
+
+55
+
+175
+
+Table 10 The decomposed data of Therapeutic effect and Service attitude from reviews.
+
+Therapeutic effect
+
+Alternative s-2
+
+s -1
+
+a 1
+
+1
+
+a 2
+
+0
+
+a 3
+
+1
+
+a 4
+
+0
+
+a 5
+
+0
+
+a 6
+
+0
+
+a 7
+
+0
+
+a 8
+
+0
+
+a 9
+
+0
+
+a 10
+
+0
+
+a 11
+
+0
+
+a 12
+
+0
+
+a 13
+
+0
+
+a 14
+
+3
+
+a 15
+
+0
+
+2.5 3 5 3 1 4.5 0 5 5 3 1 0 3 12.5 2
+
+s 0
+13 13.5 18 43 7.5 18 16 11.5 14 10.5 6.5 9 16 16 11
+
+s 1
+100.5 94 134 423 97.5 93 86.5 70.5 66.5 69.5 70.5 84 96 111.5 82
+
+s 2
+12.5 16 19.5 37 16 7 12.5 4.5 9 6 8.5 12.5 8 6.5 10.5
+
+Service attitude
+
+s -2
+
+s -1
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+4
+
+0
+
+0
+
+0
+
+0
+
+0
+
+2
+
+0
+
+1
+
+0
+
+4
+
+0
+
+4
+
+0
+
+2
+
+0
+
+6
+
+0
+
+8
+
+0
+
+0
+
+0
+
+1
+
+s 0
+6 10.5 6 14.5 17 5 3 2.5 8 3 6 4 14 3 7.5
+
+s 1
+666.5 586.5 793.5 1176 872 545.5 425.5 849 656.5 669.5 593.5 728.5 591.5 930 426.5
+
+s 2
+23.5 26.5 12.5 53 155.5 24 22.5 12 20.5 20 28 23 17 17.5 22
+
+The corresponding PLTSs of the satisfaction of service attitude and therapeutic satisfaction from labels are:
+
+Therapeuticeffect(c3 )
+
+{s-1(0.0037), s0(0.0074), s1(0.1624), s2(0.8266)}
+
+{s0(0.0080), s1(0.1767), s2(0.8153)} {s-1(0.0068), s1(0.2162), s2(0.7770)}
+
+
+
+{s-1(0.0058), s0(0.0078), s1(0.2214), s2(0.7650)}
+
+{s-1(0.0029), s1(0.06), s2(0.9371)} {s-1(0.0161), s0(0.008), s1(0.2209), s2(0.0755)}
+
+
+
+1
+
+{s-1(0.0164), s0(0.0164), s1(0.3893), s2(0.5779)}
+
+PLTS (c3, c1) = 
+
+{s-1(0.0099), s0(0.0074), s1(0.1728), s2(0.8099)}
+
+{s0(0.0078), s1(0.2353), s2(0.7569)} {s1(0.9249), s2(0.7967)}
+
+
+
+{s-1(0.0152), s0(0.0076), s1(0.2966), s2(0.6806)}
+
+{s1(0.2049), s2(0.7951)} {s-1(0.0296), s0(0.0074), s1(0.3148), s2(0.6481)}
+
+
+
+{s-1(0.0057), s0(0.0029), s1(0.1318), s2(0.8593)}
+
+{s-1(0.0179), s0(0.0089), s1(0.3125), s2(0.6607)}
+
+Serviceattitude(c1) 
+
+{s-1(0.0035), s1(0.0734), s2(0.9231)}
+
+
+
+{s0(0.0038), s1(0.0802), s2(0.9160)}
+
+ 
+
+{s0(0.0063), s1(0.0818), s2(0.9119)}
+
+
+
+
+
+{s-1(0.0018), s0(0.0018), s1(0.1305), s2(0.8658)}
+
+{s1(0.0309), s2(0.9691)}
+
+ 
+
+{s-1(0.0154), s0(0.0077), s1(0.1154), s2(0.8615)} 
+
+
+
+{s-1(0.0156), s0(0.0039), s1(0.2918), s2(0.6887)}
+
+
+
+{s-1(0.0119), s0(0.0095), s1(0.0974), s2(0.8812)} 
+
+{s1(0.1297), s2(0.8703)}
+
+ 
+
+{s1(0.0803), s2(0.9197)}
+
+
+
+
+
+{s-1(0.0107), s0(0.0071), s1(0.1893), s2(0.7929)}
+
+{s1(0.1111), s2(0.8889)}
+
+ 
+
+{s-1(0.0142), s0(0.0036), s1(0.1993), s2(0.7829)}
+
+
+
+{s-1(0.0028), s1(0.093), s2(0.9042)}
+
+{s-1(0.0171), s1(0.235), s2(0.07479)}
+
+Based on the sentiment analysis technique, we can obtain sentiment scores of criteria c1 and c3 by analyzing the opinion words of the two criteria. The decomposed data is listed in Table 10 6.
+
+6 In Tables 9 and 10, the first column represents different alternatives, while the other columns list the rating distributions of five levels. Since haodf.com does not set the level of very dissatisfied, we only have four levels of distribution in Table 9, which is justified in Example A.1 in Appendix for details. Since text reviews are presented by reviewers freely, there are five levels of distribution extracted in text reviews. Thus, in Table 9, there is only "0" in the second and 7th columns, while in Table 10, there are different values in these two columns.
+12
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+The corresponding PLTSs of the two criteria extracted from text reviews are as follows:
+
+Therapeuticeffect(c3 )
+
+Serviceattitude(c1) 
+
+{s-2(0.0077), s-1(0.0193), s0(0.1004), s1(0.7761), s2(0.0965)} {s0(0.0086), s1(0.9576), s2(0.0338)}
+
+
+
+{s-1(0.0237), s0(0.1067), s1(0.7431), s2(0.1256)} {s-2(0.0056), s-1(0.0309), s0(0.1011), s1(0.7528), s2(0.1096)}
+
+{ s -1
+
+(0.0016),
+
+s 0
+
+(0.0168),
+
+s 1
+
+(0.9392),
+
+s 2
+
+(0.0424)}
+
+ 
+
+{s0(0.0074), s1(0.09772), s2(0.0154)}
+
+
+
+
+
+
+
+{s-1(0.0059), s0(0.0850), s1(0.8360), s2(0.0731)}
+
+{s-1(0.0032), s0(0.0116), s1(0.9427), s2(0.0425)} 
+
+{s-1(0.0082), s0(0.0615), s1(0.7992), s2(0.1311)} {s-1(0.0367), s0(0.1469), s1(0.7592), s2(0.0572)}
+
+{s0(0.0163), s1(0.8348), s2(0.1489)}
+
+ 
+
+{s0(0.0087), s1(0.9495), s2(0.0418)}
+
+
+
+
+
+
+
+2
+
+{s0(0.1368), s1(0.7564), s2(0.1068)}
+
+{s-1(0.0044), s0(0.0066), s1(0.9393), s2(0.0497)}
+
+PLTS (c3, c1) = 
+
+
+
+{s-1(0.0546), s0(0.1257), s1(0.7705), s2(0.0492)}
+
+{s-1(0.0012), s0(0.0029), s1(0.9821), s2(0.0139)} 
+
+{s-1(0.0529), s0(0.1481), s1(0.7037), s2(0.0952)} {s-1(0.0337), s0(0.1180), s1(0.7809), s2(0.0674)}
+
+{ s -1
+
+(0.0058),
+
+s 0
+
+(0.0116),
+
+s 1
+
+(0.9528),
+
+s 2
+
+(0.0298)}
+
+ 
+
+{s-1(0.0057), s0(0.0043), s1(0.9612), s2(0.0287)} 
+
+
+
+
+
+{s-1(0.0116), s0(0.0751), s1(0.8150), s2(0.0983)}
+
+{s-1(0.0032), s0(0.0095), s1(0.9428), s2(0.0445)}
+
+{s0(0.0853), s1(0.7962), s2(0.1185)} {s-1(0.0244), s0(0.1301), s1(0.7805), s2(0.0650)}
+
+{
+
+s
+
+-
+
+1
+
+(
+
+0
+
+.
+
+0
+
+07
+
+9
+
+)
+
+,
+
+s
+
+0
+
+(
+
+0
+
+.
+
+0
+
+0
+
+51
+
+)
+
+,
+
+s
+
+1
+
+(
+
+0
+
+.
+
+9
+
+5
+
+67
+
+)
+
+,
+
+s
+
+2
+
+(
+
+0
+
+.
+
+0
+
+3
+
+0
+
+2
+
+)
+
+}
+
+ 
+
+{s-1(0.0127), s0(0.0222), s1(0.9381), s2(0.0270)} 
+
+
+
+
+
+{s-2(0.0201)s-1(0.0836), s0(0.1070), s1(0.7458), s2(0.0435)} {s-1(0.0032), s1(0.09784), s2(0.0184)}
+
+{s-1(0.0190), s0(0.1043), s1(0.7773), s2(0.0995)}
+
+{s-1(0.0022), s0(0.0164), s1(0.9333), s2(0.0481)}
+
+PLTS1(c3, c1) and PLTS2(c3, c1) are transformed based on the ratio of rating distributions of five levels through Eqs. (6) and (7). Then, we can compute the final PLTSs of criteria c1 and c3 by integrating PLTS1(c3, c1)andPLTS2(c3, c1) through Eq. (2). The PLTSs of other three
+
+criteria (c2, c4, c5) can be obtained by computing the ratio distributions of each level after utilizing the sentiment analysis method to
+
+analyze reviews. The final PLTSs of the six qualitative criteria towards 15 alternatives are shown as follows:
+
+ A  a 1   a 2 a3 a4  a 5   a 6   a 7 PLTS(c1, c2 ) =   a 8 a9 a10  a 11   a 12   a 13  a 14
+a 15
+
+Serviceattitude(c1 )
+{s0(0.0086), s1(0.9576), s2 (0.0338)}
+{s-1(0.0016), s0(0.0168), s1(0.9392), s2(0.0424)} {s0(0.0074), s1(0.9772), s2 (0.0154)}
+{s-1(0.0032), s0(0.0116), s1(0.9427), s2(0.0425)} {s0(0.0163), s1(0.8348), s2(0.1489)}
+{s0(0.0087), s1(0.9495), s2(0.0418)}
+{s-1(0.0044), s0(0.0066), s1(0.9393), s2 (0.0497)} {s-1(0.0012), s0(0.0029), s1(0.9821), s2(0.0139)} {s-1(0.0058), s0(0.0116), s1(0.9528), s2(0.0298)} {s-1(0.0057), s0(0.0043), s1(0.9612), s2(0.0287)} {s-1(0.0032), s0(0.0095), s1(0.9428), s2 (0.0445)} {s-1(0.0079), s0(0.0053), s1(0.9567), s2(0.0302)} {s-1(0.0127), s0(0.0222), s1(0.9381), s2(0.0270)} {s0(0.0032), s1(0.9784), s2(0.0184)}
+{s-1(0.0022), s0(0.0164), s1(0.9333), s2 (0.0481)}
+
+Medicalskill(c2 ) 
+
+{s-0.5850(0.0030), s0 (0.0005), s1 (0.0734), s1.5850(0.8764), s2 (0.0467)}
+
+
+
+
+
+{s0 (0.0022), s0.5850(0.0016), s1 (0.0802), s1.5850(0.8823), s2 (0.0337)}
+
+
+
+
+
+{s-0.5850(0.0017), s0 (0.0008), s0.5850(0.0038), s1 (0.0720), s1.5850(0.8487), s2 (0.0744)}
+
+
+
+{ s -1
+
+(0.0
+
+018
+
+) ,
+
+s -0 . 5850
+
+(0.0
+
+0
+
+07
+
+) ,
+
+s 0
+
+(0.0
+
+017
+
+) ,
+
+s 0 . 5850
+
+(0.0
+
+014
+
+) ,
+
+s 1
+
+(0.1291
+
+) ,
+
+s 1 . 5850
+
+(0.8378
+
+) ,
+
+s 2
+
+(0.0281
+
+) }
+
+ 
+
+{s0.5850(0.0007), s1 (0.0302), s1.5850(0.8639), s2 (0.1052)}
+
+ 
+
+{s-1 (0.0013), s-0.5850(0.0072), s0 (0.0069), s0.5850(0.0077), s1 (0.1154), s1.5850(0.8342), s2 (0.0273)} 
+
+
+
+{s-1 (0.0017), s-0.5850(0.0017), s0 (0.0122), s0.5850(0.0039), s1 (0.2918), s1.5850(0.6438), s2 (0.0449)} 
+
+
+
+{s-1 (0.0021), s-0.5850(0.0024), s0 (0.0074), s0.5850(0.0095), s1 (0.0974), s1.5850(0.8385), s2 (0.0427)}
+
+{s0 (0.0003), s0.5850(0.0003), s1 (0.1277), s1.5850(0.8236), s2 (0.0467)}
+
+ 
+
+{s0.5850(0.0011), s1 (0.0792), s1.5850(0.8833), s2 (0.0364)}
+
+ 
+
+{s-1 (0.0071), s-0.5850(0.0036), s0 (0.0023), s0.5850(0.0048), s1 (0.1893), s1.5850(0.7379), s2 (0.0550)}
+
+
+
+{s0.5850(0.0019), s1 (0.1092), s1.5850(0.8587), s2 (0.0302)}
+
+
+
+
+
+{s-1 (0.0023), s-0.5850(0.0023), s0 (0.0096), s0.5850(0.0036), s1 (0.1993), s1.5850(0.7489), s2 (0.0340)}
+
+{s-0.5850(0.0020), s0 (0.0008), s1 (0.0930), s1.5850(0.8551), s2 (0.0491)}
+
+
+
+{s-1 (0.0069), s-0.5850(0.0051), s0 (0.0051), s1 (0.2350), s1.5850(0.7102), s2 (0.0377)}
+
+ A  a 1   a 2   a 3   a 4 a5 a6 PLTS(c  3, c4 ) = a  7  a 8  a 9   a 10   a 11   a 12   a 13 
+a 14 a 15
+PLTS(c5, c6) =
+
+Therapeuticeffect(c3 )
+
+Theorderofhospitals, patientbehaviors(c4 ) 
+
+{s-1.585 (0.0037), s-1.3219 (0.0040), s-0.5850 (0.0034), s0 (0.0159), s0.5850 (0.1004), s1 (0.0467), s1.5850 (0.73), s2 (0.0965)} {s-0.5850 (0.0080), s0 (0.0157), s0.5850 (0.1067), s1 (0.0543), s1.5850 (0.6888), s2 (0.1265)} {s-1.585 (0.0056), s-1 (0.0012), s0 (0.0297), s0.5850 (0.1011), s1 (0.854), s1.5850 (0.6674), s2 (0.1096)} {s-1 (0.0058), s-0.5850 (0.0001), s0 (0.0077), s0.5850 (0.0773), s1 (0.1441), s1.5850 (0.6919), s2 (0.0731)} {s-1 (0.0029), s0 (0.0053), s0.5850 (0.0547), s1.3219 (0.0068), s1.5850 (0.7992), s2 (0.1311)} {s-1 (0.0161), s-0.5850 (0.0080), s0 (0.0126), s0.5850 (0.1469), s1 (0.0614), s1.5850 (0.6978), s2 (0.0572)} {s-0.5850 (0.0164), s0 (0.0164), s0.5850 (0.1040), s1 (02853), s1.5850 (0.4711), s2 (0.1068)} {s-1 (0.0099), s-0.5850 (0.0074), s0 (0.0373), s0.5850 (0.1257), s1 (0.0098), s1.5850 (0.7607), s2 (0.0492)} {s-0.5850 (0.0078), s0 (0.0451), s0.5850 (0.1481), s1 (0.0421), s1.5850 (0.6616), s2 (0.0953)} {s0 (0.0337), s0.5850 (0.1180), s1 (0.0516), s1.5850 (0.7293), s2 (0.0674)}
+{s-1 (0.0116), s-0.5850 (0.0036), s0 (0.0076), s0.5850 (0.0639), s1 (0.2327), s1.5850 (0.5823), s2 (0.0983)} {s0.5850 (0.0853), s1 (0.1196), s1.5850 (0.6766), s2 (0.1185)}
+{s-1 (0.0244), s-0.5850 (0.0052), s0 (0.0074), s0.5850 (0.1175), s1 (0.1973), s1.5850 (0.5832), s2 (0.0650)} {s-1 (0.0057), s-1.3219 (0.0029), s-1 (0.0115), s0 (0.0836), s0.5850 (0.0367), s1.3219 (0.0703), s1.5850 (0.7458), s2 (0.0435)} {s-1 (0.0179), s-0.5850 (0.0011), s0 (0.0078), s0.5850 (0.0965), s1 (0.2160), s1.5850 (0.5613), s2 (0.0994)}
+
+{s-1 (0.0268), s0 (0.0456), s1 (0.9267)}
+
+
+
+
+
+{s-1 (0.0180), s0 (0.0450), s1 (0.9249), s2 (0.0120)}
+
+
+
+
+
+{s-2 (0.0020), s-1 (0.0815), s0 (0.0835), s1 (0.8330)}
+
+
+
+{s-2 (0.0181), s-1 (0.0557), s0 (0.0415), s1 (0.8808), s2 (0.0039)}
+
+{s-1 (0.0057), s0 (0.0142), s1 (0.9802)}
+
+ 
+
+{s-2 (0.0077), s-1 (0.1410), s0 (0.1385), s1 (0.7128)}
+
+ 
+
+{s-1 (0.0576), s0 (0.0692), s1 (0.8732)}
+
+ 
+
+{s-2 (0.0054), s-1 (0.1170), s0 (0.0925), s1 (0.7850)}
+
+ 
+
+{s-2 (0.0099), s-1 (0.1823), s0 (0.1379), s1 (0.6700)}
+
+
+
+
+
+{s-2 (0.0057), s-1 (0.0431), s0 (0.0316), s1 (0.9195)}
+
+
+
+
+
+{s-2 (0.0053), s-1 (0.1064), s0 (0.0771), s1 (0.8005), s2 (0.0106)}
+
+
+
+{s-1 (0.0874), s0 (0.0825), s1 (0.8301)}
+
+
+
+
+
+{s-2 (0.0038), s-1 (0.2122), s0 (0.1549), s1 (0.6291)}
+
+
+
+
+
+{s-1 (0.0240), s0 (0.0240), s1 (0.9489), s2 (0.0030)}
+
+{s-1 (0.0734), s0 (0.0673), s1 (0.8593)}
+
+ A  a 1 a2  a 3   a 4 a5  a 6   a 7   a 8 a9  a 10   a 11 a12  a 13 
+a 14 a 15
+
+Overallrating(c5 ) {s-1(0.0033), s0(0.0149), s1(0.9359), s2(0.0460)} {s0(0.0394), s1(0.9113), s2(0.0493)} {s-1(0.0045), s0(0.0425), s1(0.9116), s2(0.0415)} {s-1(0.0043), s0(0.0495), s1(0.9049), s2(0.0413)} {s0(0.0193), s1(0.8538), s2(0.1268)} {s-1(0.0170), s0(0.0748), s1(0.8756), s2(0.0325)} {s-1(0.0123), s0(0.0848), s1(0.8563), s2(0.0465)} {s-1(0.0203), s0(0.0844), s1(0.8614), s2(0.0339)} {s-1(0.0076), s0(0.0819), s1(0.8724), s2(0.0381)} {s-1(0.0073), s0(0.0447), s1(0.9092), s2(0.0388)} {s-1(0.0123), s0(0.0529), s1(0.8871), s2(0.0477)} {s0(0.045), s1(0.921), s2(0.034)} {s-2(0.0033), s-1(0.0183), s0(0.1070), s1(0.8434), s2(0.0280)} {s-1(0.0029), s0(0.0273), s1(0.9287), s2(0.0412)} {s-1(0.0138), s0(0.0669), s1(0.8793), s2(0.004)}
+
+Doctor stitle(c6) 
+
+{s1(0.5), s2(0.5)} 
+
+{s1 (1)}
+
+ 
+
+{s1(0.5), s2(0.5)} 
+
+
+
+{s1(0.5), s2(0.5)} 
+
+{s1(0.75), s2(0.25)}
+
+{s2 (1)}
+
+
+
+
+
+{s0(0.25), s1(0.75)}
+
+{s0(0.25), s1(0.75)}
+
+{s1(0.5), s2(0.5)}
+
+ 
+
+{s1 (1)}
+
+
+
+
+
+{s1 (1)}
+
+
+
+{s1(0.75), s2(0.25)}
+
+{s2 (1)}
+
+
+
+
+
+{s2 (1)}
+
+{s1(0.75), s2(0.25)}
+
+Based on the sentiment results represented by PLTSs and the values of quantitative criteria shown in Table 8, we can obtain the decision matrix with all qualitative criteria represented by PLTSs and quantitative criteria directly represented by crisp numbers.
+
+13
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Table 11 The comprehensive expected decision matrix of 15 alternatives (×10-2).
+
+Alternative
+
+c 1
+
+c 2
+
+c 3
+
+c 4
+
+a 1
+
+7.52
+
+7.49
+
+7.75
+
+7.53
+
+a 2
+
+7.54
+
+7.48
+
+7.75
+
+7.54
+
+a 3
+
+7.48
+
+7.51
+
+7.79
+
+7.64
+
+a 4
+
+7.54
+
+7.52
+
+7.68
+
+7.71
+
+a 5
+
+7.71
+
+7.49
+
+7.62
+
+7.47
+
+a 6
+
+7.53
+
+7.55
+
+7.77
+
+7.76
+
+a 7
+
+7.55
+
+7.62
+
+7.78
+
+7.59
+
+a 8
+
+7.48
+
+7.55
+
+7.75
+
+7.72
+
+a 9
+
+7.53
+
+7.52
+
+7.79
+
+7.81
+
+a 10
+
+7.52
+
+7.48
+
+7.71
+
+7.59
+
+a 11
+
+7.54
+
+7.61
+
+7.75
+
+7.72
+
+a 12
+
+7.53
+
+7.49
+
+7.68
+
+7.64
+
+a 13
+
+7.54
+
+7.58
+
+7.79
+
+7.81
+
+a 14
+
+7.49
+
+7.51
+
+7.8
+
+7.52
+
+a 15
+
+7.55
+
+7.62
+
+7.79
+
+7.61
+
+c 5
+8.09 7.45 8.09 8.09 7.84 7.33 7.56 7.56 8.09 7.45 7.45 7.84 7.33 7.33 7.84
+
+c 6
+7.55 7.56 7.56 7.56 7.68 7.59 7.61 7.94 7.84 7.74 7.59 7.54 7.62 7.55 7.59
+
+c 7
+3.09 3.16 3.09 2.94 2.94 2.79 2.94 2.57 2.86 3.09 3.09 2.64 2.79 2.79 2.94
+
+Omega 115 (2023) 102784
+
+c 8
+15.97 15.94 15.87 16.04 15.73 16.17 16.15 17.73 15.89 16.02 18.97 15.84 17.28 16.46 19.05
+
+c 9
+15.58 15.60 15.71 15.91 15.50 15.62 15.73 16.49 15.53 15.89 18.61 15.55 16.47 15.80 16.08
+
+Table 12 The subordinated results and final results of 15 alternatives (×10-3).
+
+Alternative
+
+Incomplete compensatory rule
+
+Rank
+
+Un-compensatory rule
+
+a 1
+
+147.3395
+
+a 2
+
+162.0028
+
+a 3
+
+133.0435
+
+a 4
+
+138.0402
+
+a 5
+
+207.5311
+
+a 6
+
+98.1429
+
+a 7
+
+74.9580
+
+a 8
+
+156.3849
+
+a 9
+
+119.2177
+
+a 10
+
+168.4695
+
+a 11
+
+160.1565
+
+a 12
+
+150.5239
+
+a 13
+
+146.5372
+
+a 14
+
+138.3568
+
+a 15
+
+159.6166
+
+8
+
+980.838
+
+13
+
+979.338
+
+4
+
+983.239
+
+5
+
+982.338
+
+15
+
+985.087
+
+2
+
+986.181
+
+1
+
+986.037
+
+10
+
+983.801
+
+3
+
+988.522
+
+14
+
+978.295
+
+10
+
+981.604
+
+9
+
+984.733
+
+7
+
+985.360
+
+6
+
+981.024
+
+11
+
+982.936
+
+Rank
+13 14 8 10 5 2 3 7 1 15 11 6 4 12 9
+
+Final results
+43.915 -58.956 153.545 115.691 -62.559 309.292 337.328 55.146 284.942 -86.647 -22.663 90.987 152.648 88.440 12.627
+
+Rank
+10 13 4 6 14 2 1 9 3 15 12 7 5 8 11
+
+4.3. Rank doctors by the proposed method
+Firstly, we can normalize the values of quantitative criteria by Eq. (9). Based on the decision matrix obtained in Section 4.2, we can compute the comprehensive expected values of alternatives by Eq. (7) and construct the comprehensive expected decision matrix, where
+ = 0.4,  = 0.5,  = 0.6. The comprehensive expected decision matrix is shown in Table 11.
+Based on the comprehensive expected decision matrix, we calculate the initial weights of criteria by the entropy-based method and the final weights by the whitening method, respectively. The initial and final weights of criteria are
+w = (0.112, 0.114, 0.111, 0.098, 0.102, 0.125, 0.088, 0.159, 0.091)
+w = (0.107, 0.168, 0.208, 0.069, 0.148, 0.013, 0.067, 0.160, 0.060)
+Before aggregating the comprehensive expected decision matrix, we normalize it through Eqs. (12) and (13) and adjust it through Eq. (14). Then, we aggregate the adjusted decision matrix by Eqs. (15) and (16). The two kinds of subordinate utility values and ranks of alternatives are listed in Table 10. Finally, we aggregate the two types of subordinate utility values and ranks by Eqs. (17) and (18), where
+w1 = w2 =  = 0.5 in Eq. (18). The final aggregated results of alternatives are listed in Table 12. The ranks of alternatives corresponding
+to different aggregation methods are shown in Fig. 5. From Table 12 and Fig. 5, we can observe that the complete order of alternatives is a7 a6 a9 a3 a13 a4 a12 a14 a8 a1 a15 a11 a2 a5 a10. The best alternative is a7, which has the best performance corresponding to the first compensatory rule and the third rank corresponding to the second compensatory rule. If a patient wants to choose a doctor, doctor a7 who ranks the first may be the best choice.
+4.4. Discussion
+4.4.1. Different criteria weights According to the recommendation degrees given by haodf.com, alternative a8 has the highest recommendation degree but it ranks the
+10th according to the proposed MCDM method, while a7 is the best alternative according to the proposed MCDM method but the recommendation degree is 4.4 (the 9th of all doctors in a descending order). It indicates that the recommendation degree cannot reflect the comprehensive quality of psychologists well. According to the result in Table 10, other variables can have strong impact on the ranking result when the key criteria of medical skills and service attitudes are similar. Thus, haodf.com can attempt to consider to rank psychologists for patients through more dimensions.
+From the aggregation results demonstrated in Table 13 and Fig. 6, we can find that the orders of the aggregation results are completely different under two criteria weights. The order of initial criteria weights is a9 a4 a12 a7 a1 a5 a3 a2 a10 a6 a14 a13
+14
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+Fig. 5. Ranks of alternatives corresponding to different aggregation methods.
+
+Table 13 The aggregation results corresponding to different criteria weights.
+
+Alternative
+
+Initial criteria weights
+
+Rank
+
+a 1
+
+181.2983
+
+5
+
+a 2
+
+67.9320
+
+8
+
+a 3
+
+140.4507
+
+7
+
+a 4
+
+277.5251
+
+2
+
+a 5
+
+140.5221
+
+6
+
+a 6
+
+11.6695
+
+10
+
+a 7
+
+186.2664
+
+4
+
+a 8
+
+-64.6054
+
+13
+
+a 9
+
+286.2496
+
+1
+
+a 10
+
+16.7449
+
+9
+
+a 11
+
+-139.8983
+
+15
+
+a 12
+
+225.9979
+
+3
+
+a 13
+
+-61.9852
+
+12
+
+a 14
+
+-26.5285
+
+11
+
+a 15
+
+-73.7585
+
+14
+
+Adjusted criteria weights
+43.915 -58.956 153.545 115.691 -62.559 309.292 337.328 55.146 284.942 -86.647 -22.663 90.987 152.648 88.440 12.627
+
+Rank
+10 13 4 6 14 2 1 9 3 15 12 7 5 8 11
+
+Fig. 6. Ranks of alternatives corresponding to different criteria weights.
+a8 a15 a11. It indicates that the criteria weights play an important role in final aggregation results. Thus, it is necessary to understand the distinct preferences of criteria and risk towards patients, and help them choose a suitable psychologist. Besides, according to the values of initial and final weights of criteria, we can find that the distribution of initial weights has less variance than the final weights. This indicates that there is less difference among the importance of these criteria towards initial weights. Compared with initial criteria weights, the final weights of criteria c2, c3 and c5 have higher values, which indicates that the medical skills, therapeutic effects, and overall rating can represent the data in the decision matrix better than other criteria. In fact, the three criteria and experience are what we consider first when choosing a doctor in the real world. Besides, the reduction of weights under criteria c4, c6, c7 and c9 indicates that these criteria may have interactions with other criteria, and the whitening method can reduce the redundancy among criteria. The
+15
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Table 14
+Computing results corresponding to  = 0.25, 0.75, and0.5(×10-3).
+
+Alternative
+
+Case 1 ( = 0.25)
+
+Rank
+
+a 1
+
+219.647
+
+2
+
+a 2
+
+117.662
+
+9
+
+a 3
+
+189.320
+
+3
+
+a 4
+
+94.195
+
+11
+
+a 5
+
+274.541
+
+1
+
+a 6
+
+26.472
+
+12
+
+a 7
+
+-131.445
+
+15
+
+a 8
+
+100.196
+
+10
+
+a 9
+
+166.576
+
+4
+
+a 10
+
+159.024
+
+6
+
+a 11
+
+156.626
+
+7
+
+a 12
+
+131.972
+
+8
+
+a 13
+
+-54.066
+
+14
+
+a 14
+
+165.503
+
+5
+
+a 15
+
+-40.781
+
+13
+
+Case 2 ( = 0.75)
+-5.648 169.600 47.649 173.614 -147.212 -32.498 190.222 160.517 305.583 198.892 74.890 308.674 404.954 -43.033 179.114
+
+Rank
+12 8 11 7 15 13 5 9 3 4 10 2 1 14 6
+
+Omega 115 (2023) 102784
+
+Original
+43.915 -58.956 153.545 115.691 -62.559 309.292 337.328 55.146 284.942 -86.647 -22.663 90.987 152.648 88.440 12.627
+
+Rank
+10 13 4 6 14 2 1 9 3 15 12 7 5 8 11
+
+Table 15
+Complete rankings of alternatives corresponding to  = 0.25, 0.75, and0.5.
+
+Case
+
+Ranking
+
+Case 1 Case 2 The original case
+
+a5 a1 a3 a9 a14 a10 a11 a12 a2 a8 a4 a6 a15 a13 a12 a9 a10 a7 a15 a4 a2 a8 a11 a3 a1 a6 a7 a6 a9 a3 a13 a4 a12 a14 a8 a1 a15 a11 a2
+
+a13 a7 a14 a5 a5 a10
+
+Fig. 7. Ranks of alternatives corresponding to  = 0.25, 0.75, and0.5.
+weights of criteria c1 and c8 have not changed significantly. In conclusion, it is necessary to adjust the weights of criteria to represent the differences and interactions among criteria.
+4.4.2. Different risk preference parameters To validate that the final ranking is reasonable, we take sensitivity analysis experiments regarding the exponential prospect theory to
+show the influence of risk preference of loss and benefits on decision-making results. The preference parameter of loss and benefits in
+the original experiment is  = 0.5 (we call this case as the original case to distinguish from the following two cases). In comparative experiments, we set  = 0.25 and  = 0.75 to represent that a patient attaches more importance to the benefit and the loss, respectively.
+The computing results are shown in Tables 14 and 15 and Fig. 7. According to Tables 14 and 15 and Fig. 7, we can find that the ranking results are completely different when the preference parameter
+of loss and benefits are different. When a patient attaches more importance to benefits than loss, he/she should choose alternative a5. When a patient attaches more importance to loss than benefits, he/she should choose alternative a13. When he/she considers loss and benefits balanced, alternative a7 is the best alternative for him/her. The recommending degree of a5, a7, and a13 are 4.4, 4.4, and 4.6, respectively. In three cases, alternative a8, which ranks the first with the highest recommending degree 4.9 as listed in Table 8, is always not a good choice in the above three cases since it ranks tenth, ninth, and ninth, respectively.
+Besides, we utilize the absolute value between the rank of each alternative in two cases to measure the difference between two cases
+as gap = |Rankcase1(ai )-Rankcase2(ai )| . Compared with the difference between the proposed method and Case 2 (gap = 64), the original
+i
+case is more distinguishable from Case1 (gap = 86), which is consistent with the truth, for example, alternative a7 ranks the first in the original case, fifth in Case 2, but last in Case 1. Meanwhile, the gap between Case 1 and Case 2 is 90. With the increase of the risk
+16
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Table 16 Rank results corresponding to TODIM, TOPSIS and the proposed method (×10-3).
+
+Alternative
+
+TODIM
+
+Rank
+
+TOPSIS
+
+a 1
+
+529.64
+
+6
+
+-766.82
+
+a 2
+
+473.45
+
+9
+
+-848.26
+
+a 3
+
+768.44
+
+3
+
+-381.60
+
+a 4
+
+493.10
+
+8
+
+-875.49
+
+a 5
+
+467.94
+
+11
+
+-353.80
+
+a 6
+
+625.43
+
+4
+
+-571.10
+
+a 7
+
+832.11
+
+2
+
+-302.25
+
+a 8
+
+44.11
+
+14
+
+-1477.65
+
+a 9
+
+1000.00
+
+1
+
+0.00
+
+a 10
+
+185.28
+
+13
+
+-1200.11
+
+a 11
+
+617.95
+
+5
+
+-724.33
+
+a 12
+
+222.98
+
+12
+
+-1038.37
+
+a 13
+
+471.65
+
+10
+
+-782.46
+
+a 14
+
+0.00
+
+15
+
+-1409.51
+
+a 15
+
+514.97
+
+7
+
+-872.82
+
+Rank
+7 9 4 11 3 5 2 15 1 13 6 12 8 14 10
+
+Omega 115 (2023) 102784
+
+Proposed Method
+43.92 -58.96 153.55 115.69 -62.56 309.29 337.33 55.15 284.94 -86.65 -22.66 90.99 152.65 88.44 12.63
+
+Rank
+10 13 4 6 14 2 1 9 3 15 12 7 5 8 11
+
+Table 17 Complete rank orders of alternatives corresponding to TODIM, TOPSIS and the proposed method.
+
+Method
+
+Ranking
+
+TODIM TOPSIS The proposed method
+
+a9 a7 a3 a6 a11 a1 a15 a4 a2 a13 a5 a12 a10 a8 a14 a9 a7 a5 a3 a6 a11 a1 a13 a2 a15 a4 a12 a10 a4 a8 a7 a6 a9 a3 a13 a4 a12 a14 a8 a1 a15 a11 a2 a5 a10
+
+Fig. 8. Ranks of alternatives corresponding to TODIM, TOPSIS and the proposed method.
+parameter , the difference between cases is also growing (90 > 86> 64). In conclusion, a patient's risk preference of loss and benefits
+plays an important role in final decision-making results.
+4.4.3. Comparative analysis with TOPSIS and TODIM To show the advantage of the proposed method, we compare the proposed method with TOPSIS [24] and Tomada de decisao interativa
+e multicritévio (TODIM) [11] under the PLTS environment. The comparative results are shown in Tables 16 and 17 and Fig. 8. According to the results shown in Tables 16 and 17 and Fig. 8, we can observe that the proposed method has a different ranking
+result compared with those of the other two methods. From Table 17, alternatives a3, a6, a7, and a9all rank in the top 5 among the three methods, and the ranking of other alternatives is obviously different (the ranking difference is more than three) among the three methods. All alternatives have similar ranks in TODIM and TOPSIS excepting alternative a5 (the ranking difference is more than three). The proposed method ranks alternative a7 the first, while the other two methods rank alternative a9 the first, but there is not obvious gap in the ranks of alternatives a7 and a9 among three methods.
+We compute the rank difference of each alternative in three methods to show the difference of three methods as
+gap = |Rankmethod1(ai )-Rankmethod2(ai )|. The gaps between TODIM and TOPSIS, TODIM and the proposed method, TOPSIS and the pro-
+i
+posed method are 22, 54, 58, respectively. The difference between TODIM and TOPSIS (22) is obviously lower than those of the other two cases (54 and 58). The difference comes from the fact that, the two different compensatory rules in the aggregating process of our proposed method consider subordinate ranks and values of alternatives simultaneously, while TODIM and TOPSIS aggregate the values of
+17
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+alternatives under different criteria by the weighted sum operator. In conclusion, the proposed method considering different compensatory rules of criteria can rank alternatives reasonably and is close to human decision-making habits.
+
+4.4.4. Time complexity analysis The proposed method is divided into two parts. The first part is data mining, which spends lots of time and we even need to process
+data manually. This step is a preparation for ranking alternatives. Below we analyze the tome complexity of our proposed method in terms
+of computing criteria weights and alternative ranking in the second part. The complexity of three functions in this part is O(m  n), where
+m is the number of alternatives and n is the number of criteria. In our case study, m = 15, n = 9, and the computing time of this part is approximately 0.01s (average of ten times). All procedures were executed in a personal laptop with Windows 10 home Chinese Edition with 16.0GB RAM and CPU is 2.90 GHz AMD Ryzen 7 4800H (eight cores). If website can process the user-generated content to generate the input of our proposed method in a certain period of time, the computing time of our proposed method is acceptable for patients with the increasing of the number of alternatives.
+
+4.5. Managerial insights
+According to the calculation results, we can derive the following suggestions for haodf.com: 1) On the selection page of users, haodf.com can rank doctors considering comprehensive criteria and give users more options to select suitable doctors according to their preferences. In this way, it may bring patients better experience than now on. 2) In this case study, the best alternative is alternative a7, his titles are Attending physician and lecturer. It indicates that a doctor's title does not fully reflect his or her ability in psychosis. A low title may be owing to age or the hospital's promotion mechanism. Thus, excellent physicians should be shown with higher priority without considering the physician's title. 3) Different risk preferences of loss and benefits will lead to different optimal choices. Therefore, websites can make more accurate recommendations and give patients more options to choose doctors according to their risk preferences of loss and benefits. 4) The haodf.com should display a clear reason of ranking doctors to make patients know why should they look the doctors first. Compared with most recommendation system through deep learning methods, our proposed method can provide patients the reasons for recommending a doctor. The deep learning method is a type of black boxes model, which cannot provide additional information to recommendations. The proposed method can obtain more interpretable and explicable results than deep learning models. Product managers of website can understand what features of doctors attract patients, and which risk preference of loss and benefits has the most patients by visualizing the results obtained from our proposed method. Thus, the proposed method can not only help patients select doctors, but also help product managers improve the website from the perspective of product managers.
+
+5. Conclusion
+In this paper, we proposed a decision-making method integrating machine-learning methods and an MCDM method to rank physicians and valeted the method via a case study based on the data collected from haodf.com. First, more comprehensive evaluation criteria than existing literature were employed to construct the evaluation system. The seeded LDA was employed to extract qualitative criteria in text reviews. Other qualitative and quantitative criteria were extracted by crawler encoding by python. A corpus-based sentiment analysis method was developed to yield sentiment scores of reviews and the results were transformed to PLTSs. Combining the results of sentiment analysis with the values of quantitative criteria, we constructed the complete decision matrix. An MCDM method that considered patients' intense risk-aversion preferences and the interactions among evaluation criteria was proposed to rank physicians. Through applying to rank psychologists on haodf.com, it was demonstrated that the proposed decision-making method could help patients choose a suitable psychologist and help the website improve the rank mechanism to attract patients.
+There are still unsolved issues for further study. 1) In the part of data mining, this paper utilized the lexicon-based method to analyze the sentiment of reviews. The lexicon-based method needs to construct corpuses manually and repeatedly adjust according to analysis results to obtain a reasonable corpus. However, the lexicon-based method is not effective to deal with a large volume of reviews. Thus, it would be interesting to develop a more intelligent sentiment analysis technique based on deep learning techniques to acquire more accurate analysis results, such as self-supervised model [7]. The large-scale pre-train model provides us the chance to spend a few resources to train a valid model to analyze the sentiments of reviews, although it takes time to label the trained and tested reviews manually. 2) The haodf.com platform is unique platform employed in this paper. However, a single platform may exist problems regarding reviews controlling and ranking controlling. These drawbacks are not considered in this paper. To reduce the bias generated by a single platform [17], the medical UGC from cross-platforms is necessary to research. 3) Only partial patients choose doctors from websites, and some patients choose to go to offline hospitals directly and select doctors randomly. Owing to the limitation of data resources, this paper cannot use the data from offline hospitals. Collecting data from offline hospitals and combining it with online UGC would be meaningful to explore the effects of big data in healthcare management [22,39]. 4) In the part of MCDM, this paper aggregated the values of alternatives under different criteria to reduce redundancy by the whitening method. In future, complicated models such as the robust preference learning model considering Choquet integral [2,40] and additive value function [21] could be constructed to explore patients' decision-making behaviors when interactive effects of criteria are considered. Besides, the benefit type of criteria was considered in this paper. More types of criteria, such as target-based criteria [36], could be considered to construct a more practical model in future research.
+
+Declaration of Competing Interest
+We wish to confirm that there are no known conflicts of interest associated with this publication and there has been no significant financial support for this work that could have influenced its outcome.
+
+18
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+We confirm that the manuscript has been read and approved by all named authors and that there are no other persons who satisfied the criteria for authorship but are not listed. We further confirm that the order of authors listed in the manuscript has been approved by all of us.
+We confirm that we have given due consideration to the protection of intellectual property associated with this work and that there are no impediments to publication, including the timing of publication, with respect to intellectual property. In so doing we confirm that we have followed the regulations of our institutions concerning intellectual property.
+We understand that the Corresponding Author is the sole contact for the Editorial process (including Editorial Manager and direct communications with the office). He/she is responsible for communicating with the other authors about progress, submissions of revisions and final approval of proofs. We confirm that we have provided a current, correct email address which is accessible by the Corresponding Author and which has been configured to accept email from liaohuchang@163.com.
+Data Availability
+Data will be made available on request.
+
+Acknowledgments
+The work was supported by the National Natural Science Foundation of China (Nos. 71771156, 71971145, 72171158), the 2022 Sichuan Planning Project of Social Science (SC22A021), the 2022 Key Project of the Key Research Institute of Humanities and Social Sciences in Sichuan Province (CJZ22-04), and the Chengdu Philosophy and Social Sciences Planning Project under Grant 2022C16.
+
+Appendix A
+
+Appendix B
+
+Fig. A.1. An example of the UGC of a doctor from haodf.com.
+
+Example A.1. There is an example of sentiment analysis for a review as follows:
+
+Fig. A.2. The overall sentiment and criterion sentiment of a review. 19
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+From Fig. A.2, we can obtain the ratings of therapeutic effect and service attitude of the doctor directly (the ratings of therapeutic effect and service attitude are both satisfied). In haodf.com, the levels of satisfaction are classified into 4 levels and we assume that the
+four levels and corresponding PLTSs are {dissatis f ied(s-1 ), normal(s0), satis f ied(s1 ), quitesatis f ied(s2)}. Then, the impressive labels of the
+doctor are analyzed by the sentiment analysis technique. "Respect for patients" and "care the sentiment and pain of patients when diagnosing" depict service attitude of the doctor. Besides, "acquiring carefully" depicts the medical skill. All polarity of these labels is positive and the intensities of these labels are 1 in this review. The first marked sentence means that the doctor is careful and the doctor acquired the information of disease detailed. There are two criteria in the first sentence: Service attitude ("careful" is positive and there is no word to depict the intensity (we set the intensity as the fundamental level 1) based on the constructed emotional intensity corpus) and medical skills ("detailly" is positive and the intensity of is "more" (1.5)). The second sentence shows that the doctor's medical treatment is accurate. The criterion of medical skills includes in the second sentence ("accurate" is positive and the intensity of this word is "more" (1.5)). The third marked sentence means that the condition of the disease has been better and the criterion of therapeutic effect is better ("better" is positive and the intensity is "more" (1.5)). The overall rating (average sentiment scores) of this review is 1.375. After all reviews of this doctor are analyzed, we decompose the sentiment scores by Eq. (6). We can obtain the PLTS of each criterion for this doctor based on the
+ratio of five predefined levels. For example, if a doctor's sentiment scores of a criterion are [-1(1), -0.5(6), 0(8), 1(26), 1.5(20), 2(55)],
+where values outside bracket are sentiment scores and values in bracket are the numbers of the corresponding sentiment score in re-
+views. Then, the sentiment scores can be decomposed as [-1(4), 0(11), 1(36), 2(65)] by Eq. (6) and can be transformed to a PLTS as {s-1(0.0345), s0(0.0948), s-1(0.3103), s2(0.5603)} by Eq. (7).
+Appendix C
+
+ExampleA.2. We assume that there is an MCDM problem with four alternatives and three criteria. The decision matrix is given
+1 2 4
+
+3 1 2
+
+as D = Q = 
+
+ and the initial criteria weights are w = (1/3, 1/3, 1/3). Based on the decision matrix, we can obtain the co-
+
+2 4 3
+
+3 3 1
+
+1.583 0.417 -1.5
+
+-0.636 -0.511 0.578
+
+variance matrix cov = 0.417 0.917 -0.833 . Then, we employ the PCA method to obtain E = -0.335 0.858 0.391 and
+
+-1.5 -0.833 1.667
+
+0.695 -0.055 0.717
+
+3.4409 0
+
+0
+
+5.991 3.295 6.577
+
+= 0
+
+0.7220 0
+
+. Based on Eq. (10), we can obtain P = 3.295 3.426 4.405 ) . Though Eq. (11) and the initial crite-
+
+0
+
+0
+
+0.0037
+
+6 . 577
+
+ria weights w, we can obtain the final weights as w = (0.3400, 0.2385, 0.4215)
+
+4 . 405
+
+8.680
+
+References
+
+[1] Abirami AM, Askarunisa A. Sentiment analysis model to emphasize the impact of online reviews in the healthcare industry. Online Info Rev 2017;41(4):471-86. [2] Aggarwal M, Fallah Tehrani A. Modelling human decision behaviour with preference learning. INFORMS J Comput 2019;31(2):318-34. [3] Bi JW, Liu Y, Fan ZP, Zhang J. Wisdom of crowds: conducting importance-performance analysis (IPA) through online reviews. Tourism Manage 2019;70:460-78. [4] Chauhan U, Shah A. Topic modeling using Latent Dirichlet allocation. ACM Comput Surveys 2022;54(7):1-35. [5] Dixon LB, Holoshitz Y, Nossel I. Treatment engagement of individuals experiencing mental illness: Review and update. World Psychiatry 2016;15(1):13-20. [6] Dzyabura D, Hauser JR. Recommending products when consumers learn their preference weights. Marketing Sci 2019;38(3):417-41. [7] Fan B, Fan W, Smith C. Adverse drug event detection and extraction from open data: a deep learning approach. Information Process Manage 2020;57(1):102131. [8] Fan ZP, Li GM, Liu Y. Processes and methods of information fusion for ranking products based on online reviews: an overview. Information Fusion 2020;60:87-97. [9] Gao GD, Greenwood BN, Agarwal R, McCullough JS. Vocal minority and silent majority: how do online ratings reflect population perceptions of quality. MIS Q
+2015;39(3):565-90 . [10] Guo M, Liao X, Liu J, Zhang Q. Consumer preference analysis: a data-driven multiple criteria approach integrating online information. Omega 2020;96:102074. doi:10.
+1016/j.omega.2019.05.010 . [11] He SS, Wang YT, Peng JJ, Wang JQ. Risk ranking of wind turbine systems through an improved FMEA based on probabilistic linguistic information and the TODIM
+method. J Oper Res Soc 2022;73(3):467-80. [12] Heidary Dahooie J, Raafat R, Qorbani AR, Daim T. An intuitionistic fuzzy data-driven product ranking model using sentiment analysis and multi-criteria decision-making.
+Technological Forecasting and Social Change 2021:173. doi:10.1016/j.techfore.2021.121158. [13] Hu J, Zhang X, Yang Y, Liu Y, Chen X. New doctors ranking system based on VIKOR method. Int Trans Operat Res 2020;27(2):1236-61. [14] Jagarlamudi J, Daumé III H, Udupa R. Incorporating lexical priors into topic models. In: Proceedings of the 13th Conference of the European Chapter of the Association
+for Computational Linguistics. Avignon, France: ACM; 2012. p. 204-13. April. [15] Jiang G, Li D, Ren Z, Yan Y, Wu X, Zhu X, Zhang L. The status quo and characteristics of Chinese mental health literacy. Acta Psychologica Sinica 2021;53(2):182. [16] Ko DG, Mai F, Shan Z, Zhang D. Operational efficiency and patient-centered health care: a view from online physician reviews. J Oper Manage 2019;65(4):353-79. [17] Kou G, Yang P, Peng Y, Xiao H, Xiao F, Chen Y, Alsaadi FE. A cross-platform market structure analysis method using online product reviews. Technol Econ Develop Econ
+2021;27(5):992-1018 . [18] Leoneti AB, Gomes LFAM. A novel version of the TODIM method based on the exponential model of prospect theory: the ExpTODIM method. Eur J Operat Res
+2021;295(3):1042-55. [19] Li Y, Zhang YX, Xu ZS. A decision-making model under probabilistic linguistic circumstances with unknown criteria weights for online customer reviews. Int J Fuzzy
+Syst 2020;22(3):777-89. [20] Liao H, Wu X. DNMA: A double normalization-based multiple aggregation method for multi-expert multi-criteria decision making. Omega 2020:94. doi:10.1016/j.omega.
+2019.04.001. [21] Liu J, Kadzin´ ski M, Liao X, Mao X. Data-driven preference learning methods for value-driven multiple criteria sorting with interacting criteria. INFORMS J Comput
+2021;33(2):586-606 . [22] Lu SF, Rui H. Can we trust online physician ratings? Evidence from cardiac surgeons in Florida. Manage Sci 2018;64(6):2557-73. [23] Mayag B, Bouyssou D. Necessary and possible interaction between criteria in a 2-additive Choquet integral model. Eur J Operat Res 2020;283(1):308-20. [24] Pang Q, Wang H, Xu ZS. Probabilistic linguistic term sets in multi-attribute group decision making. Infor Sci 2016;369:128-43. [25] Park J, Lee BK. An opinion-driven decision-support framework for benchmarking hotel service. Omega 2021;103:102415. [26] Pelegrina GD, Duarte LT, Grabisch M, Travassos Romano JM. Dealing with redundancies among criteria in multicriteria decision making through independent component
+analysis. Comput Ind Eng 2022. doi:10.1016/j.cie.2022.108171. [27] Rezaei J. Best-worst multi-criteria decision-making method. Omega 2015;53:49-57. [28] Rieger, M. O., & Bui, T. (2007). Too risk-averse for prospect theory? (Doctoral dissertation). [29] Saifee DH, Zheng Z, Bardhan IR, Lahiri A. Are online reviews of physicians reliable indicators of clinical outcomes? A focus on chronic disease management. Inf Syst Res
+2020;31(4):1282-300 .
+
+20
+
+F. Liu, H. Liao and A. Al-Barakati
+
+Omega 115 (2023) 102784
+
+[30] Shackelford T K, Weekes-Shackelford V A. Encyclopedia of Evolutionary Psychological Science. Cham: Springer International Publishing; 2016. [31] Shukla AD, Gao G, Agarwal R. How digital word-of-mouth affects consumer decision making: Evidence from doctor appointment booking. Management Sci
+2021;67(3):1546-68 . [32] Tversky KA. Prospect theory: An analysis of decision under risk. Econometrica 1979;47(2):263-91. [33] Wang H, Liang L, Du C, Wu Y. Implementation of online hospitals and factors influencing the adoption of mobile medical services in China: Cross-sectional survey study.
+JMIR Mhealth Uhealth 2021;9(2):e25960. doi:10.2196/25960. [34] Wold S, Esbensen K, Geladi P. Principal component analysis. Chemometrics Intell Laboratory Syst 1987;2(1-3):37-52. [35] Wu XL, Liao HC. A consensus-based probabilistic linguistic gained and lost dominance score method. Eur J Operat Res 2019;272(3):1017-27. [36] Wu XL, Liao HC. Learning judgment benchmarks of customers from online reviews. OR Spectrum 2021;43(2021):1125-57. [37] Wu XL, Liao HC. An approach to quality function deployment basedon probabilistic linguistic term sets and ORESTE method for multi-expert multi-criteria decision
+making. Information Fusion 2018;43:13-26. [38] Wu XL, Liao HC. Modeling personalized cognition of customers in online shopping. Omega 2021:104. doi:10.1016/j.omega.2021.102471. [39] Xu Y, Armony M, Ghose A. The interplay between online reviews and physician demand: An empirical investigation. Manage Sci 2021;67(12):7344-61. [40] Yang Q, Zhu B, Liao H, Wu X. Learning consumer preferences from online textual reviews and ratings based on the aggregation-disaggregation paradigm with attitudinal
+Choquet integral. Econ Res-Ekonomska Istrazivanja 2022. doi:10.1080/1331677X.2022.2106282. [41] Yang Y, Hu J, Liu Y, Chen X. Doctor recommendation based on an intuitionistic normal cloud model considering patient preferences. Cognitive Computation
+2020;12(2):460-78 . [42] Ye Y, Zhao Y, Shang J, Zhang LY. A hybrid IT framework for identifying high-quality physicians using big data analytics. Int J Inf Manage 2019;47:65-75. [43] Zardari NH, Ahmed K, Shirazi SM, Yusop ZB. Weighting Methods And Their Effects On Multi-Criteria Decision Making Model Outcomes In Water Resources Management.
+Springer; 2015. [44] Zhang CX, Xu ZS, Gou XJ, Chen SX. An online reviews-driven method for the prioritization of improvements in hotel services. In: Tourism Management; 2021. p. 87.
+doi:10.1016/j.tourman.2021.104382. [45] Zhang ZQ, Chen GQ, Zhang J, Guo XH, Wei Q. Providing consistent opinions from online reviews: a heuristic stepwise optimization approach. INFORMS J Comput
+2016;28(2):236-50 . [46] Schouten K, Frasincar F. Survey on aspect-level sentiment analysis. IEEE T Knowl Data En 2016;28(3):813-30. [47] Turney P D, Littman M L. Measuring praise and criticism: Inference of semantic orientation from association. ACM T Inform Syst 2003;21(4):315-46.
+
+21
+
+
