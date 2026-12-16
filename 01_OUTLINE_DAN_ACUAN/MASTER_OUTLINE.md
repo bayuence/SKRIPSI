@@ -1,10 +1,12 @@
 # MASTER OUTLINE & ACUAN KERJA SKRIPSI (SINGLE SOURCE OF TRUTH)
 
-> **Status Dokumen:** Acuan Kerja Wajib (Single Source of Truth) untuk seluruh penyusunan naskah skripsi (`02_NASKAH_SKRIPSI/`), pemetaan referensi (`00_REFERENSI_JURNAL/`), dan pengembangan sistem (`03_SISTEM_NODEJS/`).
+> **Status Dokumen:** Acuan Kerja Wajib (Single Source of Truth) untuk seluruh penyusunan naskah skripsi (`02_BAGIAN_AWAL/` s.d. `08_BAGIAN_AKHIR_DAFTAR_PUSTAKA_LAMPIRAN/`), pemetaan referensi (`00_REFERENSI_JURNAL/`), dan pengembangan sistem (`09_SISTEM_NODEJS/`).
 
 - **Judul Skripsi:** Rancang Bangun Sistem Rekomendasi Learning Path Berbasis Knowledge Graph Menggunakan Algoritma Dijkstra pada Platform Pembelajaran Mandiri
 - **Penulis:** Bayu Nurcahyo (NIM: `3012310007`) — Program Studi Informatika, Fakultas Teknologi Informasi dan Kreatif, Universitas Internasional Semen Indonesia (UISI)
-- **Dosen Pembimbing:** Ruktin Handayani, S.Kom., M.Kom.
+- **Dosen Pembimbing:** Ruktin Handayani, S.Kom., M.Kom., MCE
+- **Dosen Penguji 1:** Doni Setio Pambudi, S.Kom., M.Kom., MCE, CBROPS
+- **Dosen Penguji 2:** Muhammad Zain Fawwaz Nuruddin Siswantoro, S.Kom., M.Kom., MCE
 - **Subjek Pengguna:** Mahasiswa pada platform pembelajaran mandiri (*self-paced learning*).
 
 ---
