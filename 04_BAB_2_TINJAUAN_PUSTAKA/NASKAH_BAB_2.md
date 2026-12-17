@@ -13,8 +13,8 @@
 | 2 | Nurjanah & Fiqri (2017) | Metode Utama 2 | Graf Domain Silabus + Modifikasi Dijkstra | Acuan utama pemodelan silabus mata kuliah sebagai graf & bobot dinamis Dijkstra |
 | 3 | Li et al. (2026 Survey) | Pendukung | Systematic Survey KG Learning Path | Landasan taksonomi metode, *explainability*, dan tantangan skalabilitas |
 | 4 | Hou et al. (2025) | Pendukung | KG-PLPPM & *Concept Sequence Degree* | Konsep *cognitive overload*, *learning trek*, dan metrik urutan konsep |
-| 5 | Troussas & Krouska (2022/2023) | Pendukung | *Path-Based Recommender* KG | Rujukan *explainability* berbasis jalur graf pada e-learning |
-| 6 | Zhu et al. (2024) | Pendukung | *Explainable Recommendations* KG | Landasan generasi alasan rekomendasi (*explainable path*) |
+| 5 | Troussas & Krouska (2023) | Pendukung | *Path-Based Recommender* KG | Rujukan *explainability* berbasis jalur graf pada e-learning |
+| 6 | Zhu et al. (2024) | Pendukung | *GCLTE* (*Graph Contrastive Learning* + *Transformer Encoder–Decoder*) pada dataset ulasan umum | Hanya sebagai rujukan konsep *explainability/reason generation*, bukan metode *Knowledge Graph* |
 | 7 | Vultureanu-Albişi et al. (2025) | Pendukung | KG + RL & *Knowledge Distillation* | Pembanding kompleksitas model *reinforcement learning* pada KG |
 | 8 | Xiao et al. (2024) | Pendukung | *Cross-Course Learning Path* KG | Pembanding perencanaan jalur lintas mata kuliah |
 | 9 | Li et al. (2024 CourseKG) | Pendukung | *CourseKG* | Rujukan konstruksi *Knowledge Graph* berbasis informasi silabus mata kuliah |

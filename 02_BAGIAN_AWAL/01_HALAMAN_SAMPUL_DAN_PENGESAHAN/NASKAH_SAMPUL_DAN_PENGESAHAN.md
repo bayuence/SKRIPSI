@@ -20,9 +20,9 @@ TAHUN 2026
 
 ---
 
-## 2. Lembar Pengesahan Skripsi
+## 2. Lembar Persetujuan Proposal Skripsi (Tahap Sempro)
 
-**LEMBAR PENGESAHAN SKRIPSI**
+**LEMBAR PERSETUJUAN PROPOSAL SKRIPSI**
 
 Judul:  
 **Rancang Bangun Sistem Rekomendasi Learning Path Berbasis Knowledge Graph Menggunakan Algoritma Dijkstra pada Platform Pembelajaran Mandiri**
@@ -47,3 +47,15 @@ NIM: 3012310007
    NUPTK: …………………
 
 Gresik, *(Tanggal Sidang / Sempro)* 2026
+
+---
+
+## 3. Halaman Pernyataan Persetujuan Publikasi Tugas Akhir
+
+*(Placeholder: Isi sesuai format resmi Halaman Pernyataan Persetujuan Publikasi Tugas Akhir UISI — pastikan judul skripsi, nama Bayu Nurcahyo, dan NIM 3012310007 konsisten dengan Halaman Sampul.)*
+
+---
+
+## 4. Halaman Pernyataan Orisinalitas
+
+*(Placeholder: Isi sesuai format resmi Halaman Pernyataan Orisinalitas UISI — pastikan judul skripsi, nama Bayu Nurcahyo, dan NIM 3012310007 konsisten dengan Halaman Sampul.)*

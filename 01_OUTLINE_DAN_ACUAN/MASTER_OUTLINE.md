@@ -7,7 +7,7 @@
 - **Dosen Pembimbing:** Ruktin Handayani, S.Kom., M.Kom., MCE
 - **Dosen Penguji 1:** Doni Setio Pambudi, S.Kom., M.Kom., MCE, CBROPS
 - **Dosen Penguji 2:** Muhammad Zain Fawwaz Nuruddin Siswantoro, S.Kom., M.Kom., MCE
-- **Subjek Pengguna:** Mahasiswa pada platform pembelajaran mandiri (*self-paced learning*).
+- **Subjek Pengguna:** Mahasiswa Program Studi Informatika pada platform pembelajaran mandiri (*self-paced learning*) dengan studi kasus satu mata kuliah resmi di lingkungan Prodi Informatika (`[Pilih 1 Mata Kuliah Resmi Prodi Informatika]`).
 
 ---
 
@@ -28,7 +28,7 @@
 ### B. 13 Jurnal Pendukung (2021–2026)
 3. **Li et al. (2026)** — *Survey*
 4. **Hou et al. (2025)**
-5. **Troussas & Krouska (2022)**
+5. **Troussas & Krouska (2023)**
 6. **Zhu et al. (2024)**
 7. **Vultureanu-Albişi et al. (2025)**
 8. **Xiao et al. (2024)**
@@ -54,8 +54,8 @@
   2. Bagaimana menerapkan Algoritma Dijkstra di atas *Knowledge Graph* silabus untuk menghasilkan rekomendasi jalur belajar (*learning path*) yang optimal dan sesuai kebutuhan mahasiswa?
   3. Bagaimana tingkat kesesuaian jalur rekomendasi yang dihasilkan terhadap *ground truth* silabus serta kelayakan fungsional sistem yang dibangun?
 - **1.3 Batasan Masalah:**
-  - Subjek adalah mahasiswa pada platform pembelajaran mandiri (*self-paced learning*).
-  - Domain materi menggunakan silabus mata kuliah tertentu sebagai *ground truth*.
+  - Subjek pengguna adalah mahasiswa pada **Program Studi Informatika** dengan studi kasus satu mata kuliah resmi di lingkungan prodi tersebut (`[Pilih 1 Mata Kuliah Resmi Prodi Informatika]`) pada platform pembelajaran mandiri (*self-paced learning*).
+  - Domain materi menggunakan silabus resmi mata kuliah terpilih sebagai *ground truth*.
   - Sistem berperan sebagai alat bantu rekomendasi rute belajar (bukan pengganti silabus/kurikulum resmi).
   - Implementasi berbasis web menggunakan Node.js.
 - **1.4 Tujuan Penelitian:**
@@ -90,7 +90,7 @@
   - Skema JSON/Graph untuk *node* materi dan *edge* prasyarat serta validasi sifat asiklik (*acyclic* / DAG).
 - **3.4 Perancangan Algoritma Dijkstra untuk Learning Path:**
   - Pemodelan input asesmen awal mahasiswa dan target topik.
-  - Fungsi pembobotan *edge* (bobot minimal/nol untuk materi yang sudah dikuasai).
+  - Fungsi pembobotan *edge* (topik yang sudah dikuasai diberi bobot *edge* $= 0$ agar tidak membebani perhitungan jalur biaya minimum pada Algoritma Dijkstra, lalu *node* yang sudah dikuasai disaring (*filter out*) dari daftar rekomendasi belajar akhir yang ditampilkan ke mahasiswa).
   - Mekanisme pengecekan prasyarat agar rekomendasi tidak melompati konsep dasar.
 - **3.5 Perancangan Sistem:**
   - **Backend (Node.js):** Mesin rekomendasi graf silabus dan Algoritma Dijkstra.

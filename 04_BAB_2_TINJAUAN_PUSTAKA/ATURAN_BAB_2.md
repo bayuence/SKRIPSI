@@ -14,7 +14,7 @@
    - Sertakan diagram ilustrasi di `gambar/`.
 4. **2.4 Algoritma Dijkstra:**
    - Konsep *Single-Source Shortest Path* pada graf berbobot non-negatif.
-   - Formulasi pembobotan *edge* dinamis berdasarkan profil pemahaman awal mahasiswa (bobot minimal/nol untuk materi yang sudah dikuasai, bobot penuh untuk materi yang belum dikuasai).
+   - Formulasi pembobotan *edge* dinamis berdasarkan profil pemahaman awal mahasiswa: topik yang sudah dikuasai diberi bobot *edge* $= 0$ agar tidak membebani perhitungan jalur biaya minimum pada Algoritma Dijkstra, lalu *node* yang sudah dikuasai disaring (*filter out*) dari daftar rekomendasi belajar akhir yang ditampilkan ke mahasiswa (sedangkan topik yang belum dikuasai diberi bobot penuh).
    - Sertakan ilustrasi alur Dijkstra di `gambar/`.
 5. **2.5 Evaluasi Kualitas Jalur Belajar:**
    - Pengukuran kesesuaian urutan rekomendasi terhadap *ground truth* silabus (*Concept Sequence Degree* / *Prerequisite Compliance*) dan efisiensi rute (*Path Cost*).
@@ -26,7 +26,7 @@
 - **13 Jurnal Pendukung (2021–2026):**
   3. `02_KnowledgeGraph_2026_Li_SurveyLearningPathKG.pdf` (Li et al., 2026 Survey)
   4. `03_KnowledgeGraph_2025_Hou_PersonalLearningPathPlanning.pdf` (Hou et al., 2025)
-  5. `05_KnowledgeGraph_2022_Troussas_PathBasedRecommenderKG.pdf` (Troussas & Krouska, 2022/2023)
+  5. `05_KnowledgeGraph_2022_Troussas_PathBasedRecommenderKG.pdf` (Troussas & Krouska, 2023)
   6. `06_KnowledgeGraph_2024_Zhu_ExplainableRecommendationsKG.pdf` (Zhu et al., 2024)
   7. `07_KnowledgeGraph_2025_Vultureanu_ExplainableRecommenderKG.pdf` (Vultureanu-Albişi et al., 2025)
   8. `08_KnowledgeGraph_2024_Xiao_CrossCourseLearningPathPlanning.pdf` (Xiao et al., 2024)

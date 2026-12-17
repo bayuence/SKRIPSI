@@ -5,9 +5,9 @@
 ## 1.1 Latar Belakang
 
 *(Tuliskan narasi sesuai poin 1.1 pada `ATURAN_BAB_1.md`:)*
-- Paragraf 1: Konteks pembelajaran mandiri (*self-paced learning*) bagi mahasiswa dan munculnya tantangan *cognitive overload* serta *learning trek* / disorientasi belajar (rujuk Hou et al., 2025; Li et al., 2026 Survey).
-- Paragraf 2: Keterbatasan penyajian silabus statis (*one-size-fits-all*) yang belum mempertimbangkan perbedaan pemahaman awal tiap mahasiswa, serta urgensi mempertahankan silabus resmi sebagai **ground truth** (rujuk Urdaneta-Ponte et al., 2021).
-- Paragraf 3: Solusi yang diusulkan — pemodelan silabus *ground truth* ke dalam **Knowledge Graph** beserta relasi prasyarat dan bobot materi, dipadukan dengan **Algoritma Dijkstra** yang deterministik, ringan, dan *explainable* pada aplikasi web Node.js (rujuk Li et al., 2026).
+- Paragraf 1: Konteks pembelajaran mandiri (*self-paced learning*) bagi mahasiswa dan munculnya tantangan *cognitive overload* serta *learning trek* / disorientasi belajar (rujuk Hou et al., 2025; Li, Li, & Gao, 2026 Survey; serta data tren dan dominasi riset *recommender system* pendidikan formal/universitas 59,18% dan sasaran mahasiswa 78% pada Urdaneta-Ponte et al., 2021).
+- Paragraf 2: Keterbatasan penyajian silabus statis (*one-size-fits-all*) yang belum mempertimbangkan perbedaan pemahaman awal tiap mahasiswa (rujuk Nurjanah & Fiqri, 2017; Li, Li, & Gao, 2026 Survey), serta urgensi mempertahankan silabus resmi sebagai **ground truth** sesuai aturan pembimbing.
+- Paragraf 3: Solusi yang diusulkan — pemodelan silabus *ground truth* ke dalam **Knowledge Graph** beserta relasi prasyarat dan bobot materi, dipadukan dengan **Algoritma Dijkstra** murni yang deterministik, ringan, dan *explainable* pada aplikasi web Node.js (berbeda dari Li, Sukkamart, & Pimdee, 2026 yang menggunakan *Dijkstra-Seeded ACO* pada simulasi sintetik).
 
 ## 1.2 Rumusan Masalah
 
@@ -17,8 +17,8 @@
 
 ## 1.3 Batasan Masalah
 
-1. Subjek pengguna sistem adalah mahasiswa pada platform pembelajaran mandiri (*self-paced learning*).
-2. Domain materi pembelajaran menggunakan silabus mata kuliah tertentu yang ditetapkan sebagai *ground truth*.
+1. Subjek pengguna sistem adalah mahasiswa pada **Program Studi Informatika** dengan studi kasus satu mata kuliah resmi di lingkungan prodi tersebut (`[Pilih 1 Mata Kuliah Resmi Prodi Informatika]`) dalam skenario pembelajaran mandiri (*self-paced learning*).
+2. Domain materi pembelajaran menggunakan silabus resmi mata kuliah terpilih (`[Pilih 1 Mata Kuliah Resmi Prodi Informatika]`) yang ditetapkan sebagai *ground truth*.
 3. Sistem berperan sebagai alat bantu rekomendasi rute belajar dan **tidak menggantikan silabus atau kurikulum perkuliahan resmi**.
 4. Sistem dibangun berbasis web menggunakan **Node.js**.
 

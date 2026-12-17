@@ -23,10 +23,10 @@
    - **Manfaat Praktis:** Membantu navigasi belajar mandiri mahasiswa sesuai kemampuan awal masing-masing.
 
 ## Daftar Jurnal yang Dirujuk pada BAB I (`jurnal_rujukan/`)
-1. `01_DijkstraKG_2026_Li_PersonalizedLearningPathDijkstraACO.pdf` — Li et al. (2026): urgensi personalisasi *learning path*, KG + Dijkstra.
-2. `02_KnowledgeGraph_2026_Li_SurveyLearningPathKG.pdf` — Li et al. (2026 Survey): masalah *getting lost in the learning maze*, keterbatasan *one-size-fits-all*, pentingnya *explainability* KG.
+1. `01_DijkstraKG_2026_Li_PersonalizedLearningPathDijkstraACO.pdf` — Li, Sukkamart, & Pimdee (2026): urgensi personalisasi *learning path* dan kombinasi KG + Dijkstra; **catatan wajib:** jurnal ini menggunakan *Dijkstra-Seeded ACO* pada simulasi sintetik (bukan Dijkstra tunggal dan bukan data mahasiswa nyata).
+2. `02_KnowledgeGraph_2026_Li_SurveyLearningPathKG.pdf` — Li, Li, & Gao (2026 Survey): masalah *getting lost in the learning maze*, keterbatasan *one-size-fits-all*, dan pentingnya *explainability* KG.
 3. `03_KnowledgeGraph_2025_Hou_PersonalLearningPathPlanning.pdf` — Hou et al. (2025): fenomena *learning trek* dan *cognitive overload* pada pembelajaran daring mandiri.
-4. `11_RecommenderReview_2021_Urdaneta_EducationRecommenderSurvey.pdf` — Urdaneta-Ponte et al. (2021): tinjauan sistematis sistem rekomendasi pendidikan.
+4. `11_RecommenderReview_2021_Urdaneta_EducationRecommenderSurvey.pdf` — Urdaneta-Ponte et al. (2021): gunakan **hanya** untuk data tren & dominasi riset *recommender system* pendidikan bagi mahasiswa di perguruan tinggi (59,18% pendidikan formal, 78% mahasiswa) — **jangan** digunakan untuk klaim *one-size-fits-all* maupun silabus sebagai *ground truth*.
 
 ## Larangan Penyimpangan Topik
 - **ATURAN WAJIB DOSEN PEMBIMBING:**

@@ -15,8 +15,9 @@
    - Sertakan skema ontologi KG silabus di folder `gambar/` dan tabel pemetaan *node* & *edge* di `pendukung/`.
 4. **3.4 Perancangan Algoritma Dijkstra untuk *Learning Path*:**
    - Pemodelan input asesmen pemahaman awal mahasiswa dan topik target.
-   - Formulasi fungsi pembobotan *edge* dinamis: bobot minimal/nol (misalnya mendekati $0$ atau $\epsilon > 0$ non-negatif) untuk topik yang telah dikuasai, serta bobot kesulitan penuh untuk topik yang belum dikuasai.
+   - Formulasi fungsi pembobotan *edge* dinamis: topik yang sudah dikuasai diberi bobot *edge* $= 0$ agar tidak membebani perhitungan jalur biaya minimum pada Algoritma Dijkstra, lalu *node* yang sudah dikuasai disaring (*filter out*) dari daftar rekomendasi belajar akhir yang ditampilkan ke mahasiswa; topik yang belum dikuasai diberi bobot kesulitan penuh.
    - Mekanisme penegakan prasyarat (*prerequisite checking*) agar Dijkstra tidak melompati konsep dasar yang menjadi syarat wajib pada silabus *ground truth*.
+   - **Spesifikasi Wajib Rancangan Algoritma Bab 3:** Bab 3 wajib mendefinisikan secara eksplisit: (a) persamaan matematis bobot *edge* non-negatif, dan (b) mekanisme penanganan multi-prasyarat (*multi-prerequisite checking*) pada DAG agar seluruh cabang prasyarat wajib terpenuhi sebelum topik tujuan dipelajari.
    - Sertakan *flowchart* Algoritma Dijkstra di folder `gambar/`.
 5. **3.5 Perancangan Sistem (Node.js & UI):**
    - **Backend (`09_SISTEM_NODEJS/`):** Mesin pembaca graf JSON, validasi DAG, perhitungan bobot dinamis, dan implementasi Algoritma Dijkstra.
